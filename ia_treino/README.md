@@ -22,5 +22,6 @@ O modelo aprende com as fotos do próprio guia (`fotos/`). Retreine sempre que i
 - O que fotografar em cada pasta: `variacoes.py` (gera o kit "Guia Descarte - fotos para treino").
 - ~20% das fotos de cada pasta ficam fora do treino, só para teste: o "TESTE COM FOTOS REAIS" é o número que decide se publica.
 - Opções: `ALPHA=1_0` (MobileNet maior), `NT=400` (mais sintéticas), `REP=25` (variações por foto real), `FT=1` (ajuste fino, mais lento).
+- `baixar_fotos.py` baixa imagens da internet (Bing, via icrawler) para as pastas, com os termos de busca embutidos (copiados de `variacoes.py`: atualize os dois ao incluir resíduo). Roda no PC do Samuel; as imagens web ficam como `web_*.jpg`.
 - As fotos reais não vão para o repositório (pasta ignorada pelo git).
 - Ao incluir resíduo novo no fim de `I`, crie a pasta com o próximo número e renumere "Nenhum resíduo" para o último.
