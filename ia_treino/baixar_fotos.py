@@ -29,6 +29,13 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+# Redes corporativas com proxy que inspeciona HTTPS: usa o repositorio de certificados do Windows.
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except Exception:
+    pass
+
 try:
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 except Exception:
