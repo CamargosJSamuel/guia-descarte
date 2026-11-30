@@ -1,5 +1,5 @@
 /* Service worker: guarda o guia no aparelho para abrir sem internet. */
-const V='guia-819171a361';
+const V='guia-7f77c985a9';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const IA=["ia/group1-shard1of1.bin", "ia/model.json", "ia/tf.min.js"]; /* identificador por foto: guardado junto, mas sem travar a instalação se falhar */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>c.addAll(IA).catch(()=>{}))).then(()=>self.skipWaiting()))});

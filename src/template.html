@@ -244,6 +244,8 @@ footer{padding-bottom:90px}
 .idc .ph{flex:none;width:64px;height:64px!important;margin:0!important;border-radius:12px;aspect-ratio:1!important}
 .idc b{display:block;font-size:17px;line-height:1.2}
 .idc .pill{margin-top:6px;display:inline-block}
+.idbin{font-size:clamp(18px,5vw,24px);padding:8px 18px}
+.idq{margin:0 0 10px!important;font-size:15px!important;opacity:.9}
 .idc em{margin-left:auto;font-style:normal;font:700 14px var(--fb);color:#5C6B52;white-space:nowrap}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid #ffffff55;border-top-color:#fff;animation:spn .8s linear infinite;margin:10px 0 16px}
 @keyframes spn{to{transform:rotate(360deg)}}
@@ -498,10 +500,13 @@ async function identificar(file){lastF=$('#camb');const url=URL.createObjectURL(
  try{const img=new Image();img.src=url;await img.decode();const m=await iaModel(),c=photoCanvas(img);
   const p=tf.tidy(()=>{const x=tf.browser.fromPixels(c).toFloat().expandDims(0);return m.predict(tf.concat([x,x.reverse(2)])).mean(0)});
   const pr=Array.from(await p.data());p.dispose();
-  const nada=pr[ITEMS.length]||0,top=ITEMS.map(i=>({i,p:pr[i.i]})).sort((a,b)=>b.p-a.p).slice(0,3),seguro=top[0].p>=.35&&nada<.5;
-  idSheet(`<div class="sm">Identificar por foto</div><h2 id="ovt" style="font-size:clamp(32px,8vw,44px)">${seguro?'É um destes?':'Não tenho certeza'}</h2>
-  <div class="idf"><img src="${url}" alt="Sua foto"><p>${seguro?'Toque no resíduo certo para ver a lixeira.':'Não reconheci bem. Veja os mais parecidos ou busque pelo nome.'}</p></div>
-  <div class="idl">${top.map(t=>`<button class="idc" data-i="${t.i.i}"><div class="ph"><img src="${IMGS[t.i.i]}" alt=""></div><div><b>${t.i.n}</b><span class="pill" style="--c:${BINS[t.i.b].c};--t:${BINS[t.i.b].t}">${BINS[t.i.b].n}</span></div>${t.p>=.01?`<em>${Math.round(t.p*100)}%</em>`:''}</button>`).join('')}</div>
+  const nada=pr[ITEMS.length]||0,bp={};ITEMS.forEach(i=>{bp[i.b]=(bp[i.b]||0)+pr[i.i]});
+  const bk=Object.keys(bp).sort((x,y)=>bp[y]-bp[x])[0],seguro=bp[bk]>=.6&&nada<.5,B0=BINS[bk];
+  const top=ITEMS.filter(i=>!seguro||i.b===bk).map(i=>({i,p:pr[i.i]})).sort((x,y)=>y.p-x.p).slice(0,3);
+  idSheet(`<div class="sm">Identificar por foto</div><h2 id="ovt" style="font-size:clamp(30px,7.5vw,40px)">${seguro?'Provavelmente vai em':'Não tenho certeza'}</h2>
+  <div class="idf"><img src="${url}" alt="Sua foto">${seguro?`<div><span class="pill idbin" style="--c:${B0.c};--t:${B0.t}">${B0.n}</span></div>`:'<p>Não reconheci bem. Veja os mais parecidos ou busque pelo nome.</p>'}</div>
+  ${seguro?'<p class="idq">Resíduos parecidos. Toque no certo para ver os detalhes:</p>':''}
+  <div class="idl">${top.map(t=>`<button class="idc" data-i="${t.i.i}"><div class="ph"><img src="${IMGS[t.i.i]}" alt=""></div><div><b>${t.i.n}</b><span class="pill" style="--c:${BINS[t.i.b].c};--t:${BINS[t.i.b].t}">${BINS[t.i.b].n}</span></div>${!seguro&&t.p>=.01?`<em>${Math.round(t.p*100)}%</em>`:''}</button>`).join('')}</div>
   <div class="acts"><button class="btn" id="idn">Tirar outra foto</button><button class="btn" id="idb">Buscar pelo nome</button><button class="btn" id="ovx">Fechar</button></div>
   <p class="ovm">A foto fica só no seu aparelho. Resultado automático: confira o nome antes de descartar.</p>`);
   $('.idl').addEventListener('click',e=>{const b=e.target.closest('.idc');if(b)openI(+b.dataset.i)});
