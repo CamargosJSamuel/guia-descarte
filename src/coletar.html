@@ -95,10 +95,10 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
  </main>
 
  <main id="v2" hidden>
-  <div class="box"><h2>Enviar as fotos pelo WhatsApp</h2>
+  <div class="box"><h2>Enviar as fotos</h2>
    <p><b id="pend2">0</b> foto(s) ainda não enviada(s).</p>
-   <p class="small"><b>1.</b> Abra a conversa com o Samuel (só na primeira vez).<br><b>2.</b> Toque em <b>Preparar fotos</b>.<br><b>3.</b> Toque em <b>Enviar pelo WhatsApp</b>, escolha <b>WhatsApp</b> e depois o <b>Samuel</b>.</p>
-   <div class="acts"><a class="btn alt" id="wa" href="https://wa.me/qr/SA2UZZCNP2L4F1" target="_blank" rel="noopener">1. Abrir conversa com o Samuel</a><button class="btn" id="prep" type="button">2. Preparar fotos</button></div>
+   <p class="small">O envio é feito <b>junto com o Samuel</b>. Quando ele estiver perto:<br><b>1.</b> Toque em <b>Enviar fotos</b>.<br><b>2.</b> Aponte a câmera para o QR Code no celular do Samuel.<br><b>3.</b> Entregue o celular para o Samuel.</p>
+   <div class="acts"><button class="btn" id="envb" type="button">Enviar fotos</button></div>
    <p id="prepmsg" class="small"></p><div class="parts" id="parts"></div>
   </div>
   <div class="box" id="cloud" hidden><h2>Enviar direto</h2><p class="small">Envia as fotos automaticamente para a pasta do projeto. Precisa de internet.</p><div class="acts"><button class="btn" id="cloudb" type="button">Enviar agora</button></div><p id="cloudmsg" class="small"></p></div>
@@ -106,6 +106,7 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
  </main>
 </div>
 
+<div class="ov" id="scan" hidden role="dialog" aria-modal="true" aria-label="Ler QR Code"><div class="ovi"><h2>Aponte para o QR do Samuel</h2><video id="scv" playsinline muted style="width:100%;border-radius:18px;background:#000;aspect-ratio:3/4;object-fit:cover"></video><p id="scm" class="small">Abrindo a câmera…</p><div class="acts"><button class="btn alt" id="scx" type="button">Cancelar</button></div></div></div>
 <div class="ov" id="cap" hidden role="dialog" aria-modal="true" aria-label="Tirar fotos">
  <div class="ovi">
   <button class="back" id="capx" type="button">← Voltar à lista</button>
@@ -254,46 +255,50 @@ const pad=(n,l=2)=>String(n).padStart(l,'0');
 const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`};
 const nomeArq=r=>`col_${safe(r.who||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(r.ts)}_${r.id}.jpg`;
 let PARTES=[];
-const POR_PARTE=100;
-const ZIPOK=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.zip',{type:'application/zip'})]}))}catch(e){return false}};
-$('#prep').addEventListener('click',async()=>{
- const pend=META_ALL.filter(r=>!r.sent).sort((a,b)=>a.id-b.id);
- if(!pend.length){$('#prepmsg').textContent='Não há fotos novas para enviar.';$('#parts').innerHTML='';return}
- $('#prep').disabled=true;PARTES=[];$('#parts').innerHTML='';
+const POR_PARTE=300;
+const CODIGO='GUIA-DESCARTE:LIBERAR-ENVIO';
+let STREAM=null,LENDO=false;
+function fechaScan(){LENDO=false;if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null}$('#scan').hidden=true;document.body.style.overflow=''}
+const carregaJsQR=()=>window.jsQR?Promise.resolve():new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='jsQR.js';sc.onload=ok;sc.onerror=er;document.head.appendChild(sc)});
+$('#envb').addEventListener('click',async()=>{
+ if(!META_ALL.some(r=>!r.sent)){$('#prepmsg').textContent='Não há fotos novas para enviar.';$('#parts').innerHTML='';return}
+ $('#scan').hidden=false;document.body.style.overflow='hidden';$('#scm').textContent='Abrindo a câmera…';
  try{
-  if(false){/* ZIP desativado: Chrome no Android recusa compartilhar .zip */
-   const n=Math.ceil(pend.length/POR_PARTE);
-   for(let p=0;p<n;p++){
-    $('#prepmsg').textContent=`Preparando arquivo ${p+1} de ${n}…`;
-    const lote=pend.slice(p*POR_PARTE,(p+1)*POR_PARTE),files=[],csv=['arquivo;pasta;residuo_numero;residuo;lixeira;quem;data'];
-    for(const r of lote){const nm=`${nomePasta(r)}/${nomeArq(r)}`;files.push({name:nm,data:new Uint8Array(await (await blobDe(r.id)).arrayBuffer())});
-     const it=r.i>=0?ITEMS[r.i]:null;csv.push([nomeArq(r),nomePasta(r),r.i>=0?r.i+1:'',it?it.n:r.nome,it?BINS[it.b].n:'novo',r.who,new Date(r.ts).toISOString()].join(';'))}
-    files.push({name:'lista.csv',data:new TextEncoder().encode('\ufeff'+csv.join('\n'))});
-    const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
-    PARTES.push({tipo:'zip',blob,nome,rot:`parte ${p+1} (${(blob.size/1048576).toFixed(1)} MB, ${lote.length} fotos)`,ids:lote.map(r=>r.id)})}
-  }else{
-   /* aparelho nao compartilha ZIP: envia as fotos soltas, um grupo por residuo (o nome do residuo vai na mensagem) */
-   const g={};for(const r of pend)(g[nomePasta(r)]=g[nomePasta(r)]||[]).push(r);
-   for(const pasta of Object.keys(g).sort()){const rs=g[pasta];
-    for(let i=0;i<rs.length;i+=30){const lote=rs.slice(i,i+30);
-     const files=[];for(const r of lote)files.push(new File([await blobDe(r.id)],nomeArq(r),{type:'image/jpeg'}));
-     PARTES.push({tipo:'fotos',files,texto:`${pasta} - ${WHO||''}`,rot:`${pasta} (${lote.length} fotos)`,ids:lote.map(r=>r.id)})}}
-  }
-  $('#prepmsg').textContent=`Pronto: ${PARTES.length} envio(s). Toque em cada um e escolha o WhatsApp.`;
-  $('#parts').innerHTML=PARTES.map((x,k)=>`<div style="margin:0"><button class="btn" style="width:100%" data-k="${k}" data-a="share" type="button">3. Enviar pelo WhatsApp: ${x.rot}</button>${x.tipo==='zip'?`<button class="lnk" data-k="${k}" data-a="dl" type="button">Se não abrir o WhatsApp, salvar no aparelho</button>`:''}</div>`).join('')}
- catch(err){$('#prepmsg').textContent='Não deu certo preparar as fotos. Tente com menos fotos ou avise o Samuel.'}
- $('#prep').disabled=false});
+  STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  const v=$('#scv');v.srcObject=STREAM;await v.play();$('#scm').textContent='Procurando o QR Code…';
+  let det=null;try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+  if(!det)await carregaJsQR();
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});LENDO=true;
+  const passo=async()=>{if(!LENDO)return;let txt=null;
+   try{if(det){const r=await det.detect(v);if(r.length)txt=r[0].rawValue}
+    else if(v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);if(r)txt=r.data}}catch(e){}
+   if(txt===CODIGO){fechaScan();baixarTudo();return}
+   if(txt)$('#scm').textContent='Este não é o QR do Samuel. Peça para ele abrir o QR de envio.';
+   setTimeout(passo,250)};
+  passo()}
+ catch(e){$('#scm').textContent='Não foi possível abrir a câmera. Permita o uso da câmera e tente de novo.'}});
+$('#scx').addEventListener('click',fechaScan);
+function baixar(x){const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function baixarTudo(){
+ const pend=META_ALL.filter(r=>!r.sent).sort((a,b)=>a.id-b.id);PARTES=[];$('#parts').innerHTML='';
+ try{
+  const n=Math.ceil(pend.length/POR_PARTE);
+  for(let p=0;p<n;p++){
+   $('#prepmsg').textContent=`Preparando arquivo ${p+1} de ${n}…`;
+   const lote=pend.slice(p*POR_PARTE,(p+1)*POR_PARTE),files=[],csv=['arquivo;pasta;residuo_numero;residuo;lixeira;quem;data'];
+   for(const r of lote){const nm=`${nomePasta(r)}/${nomeArq(r)}`;files.push({name:nm,data:new Uint8Array(await (await blobDe(r.id)).arrayBuffer())});
+    const it=r.i>=0?ITEMS[r.i]:null;csv.push([nomeArq(r),nomePasta(r),r.i>=0?r.i+1:'',it?it.n:r.nome,it?BINS[it.b].n:'novo',r.who,new Date(r.ts).toISOString()].join(';'))}
+   files.push({name:'lista.csv',data:new TextEncoder().encode('\ufeff'+csv.join('\n'))});
+   const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
+   PARTES.push({blob,nome,rot:`parte ${p+1} (${(blob.size/1048576).toFixed(1)} MB, ${lote.length} fotos)`,ids:lote.map(r=>r.id)})}
+  if(PARTES.length===1)baixar(PARTES[0]);
+  $('#prepmsg').innerHTML=`<b>Samuel:</b> ${PARTES.length===1?'o arquivo foi baixado.':'baixe cada arquivo abaixo.'} No WhatsApp deste celular, anexe como <b>Documento</b> o arquivo <b>fotos_….zip</b> da pasta Downloads e envie. Depois toque em <b>Samuel recebeu</b>.`;
+  $('#parts').innerHTML=PARTES.map((x,k)=>`<button class="btn alt" style="width:100%" data-k="${k}" data-a="dl" type="button">Baixar ${PARTES.length===1?'de novo':''} ${x.rot}</button>`).join('')+`<button class="btn" style="width:100%" data-a="ok" type="button">Samuel recebeu ✓</button>`}
+ catch(err){$('#prepmsg').textContent='Não deu certo preparar as fotos. Avise o Samuel.'}}
 async function marcaEnviadas(ids){const t=DB.transaction('m','readwrite'),s=t.objectStore('m');for(const id of ids){const r=await rq(s.get(id));if(r){r.sent=true;s.put(r)}}await tdone(t);await carregar();lista()}
-$('#parts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=PARTES[+b.dataset.k];if(!x)return;
- if(b.dataset.a==='share'){
-  const dados=x.tipo==='zip'?{files:[new File([x.blob],x.nome,{type:'application/zip'})],title:'Fotos de resíduos',text:'Fotos para o guia de descarte ('+(WHO||'')+')'}:{files:x.files,title:x.texto,text:x.texto};
-  if(navigator.canShare&&navigator.canShare(dados)){
-   try{await navigator.share(dados);await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar ('+(err&&err.name||'erro')+'). Avise o Samuel.')}
-   return}
-  toast('Este aparelho não permite compartilhar direto. Avise o Samuel.');return}
- if(x.tipo!=='zip')return;
- const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- if(confirm('O arquivo foi baixado? Marcar estas fotos como enviadas?'))await marcaEnviadas(x.ids)});
+$('#parts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a==='dl'){const x=PARTES[+b.dataset.k];if(x)baixar(x);return}
+ if(b.dataset.a==='ok'){if(!confirm('O Samuel recebeu o arquivo no WhatsApp?'))return;await marcaEnviadas(PARTES.flatMap(x=>x.ids));PARTES=[];$('#parts').innerHTML='';$('#prepmsg').textContent='Fotos marcadas como enviadas ✓';toast('Enviado ✓')}});
 $('#clean').addEventListener('click',async()=>{const s=META_ALL.filter(r=>r.sent);if(!s.length){toast('Nenhuma foto enviada para apagar');return}
  if(!confirm(`Apagar ${s.length} foto(s) já enviadas deste aparelho? Confirme só se o Samuel já recebeu.`))return;
  for(const r of s)await apagarFoto(r.id);lista();toast('Apagadas')});
