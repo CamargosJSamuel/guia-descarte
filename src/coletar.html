@@ -85,6 +85,7 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
   <p class="lead">Escolha o resíduo, tire a foto e pronto. As fotos ajudam o guia a reconhecer cada resíduo.</p>
   <div class="who">Quem está fotografando: <b id="whon">—</b> <button id="whb" type="button">trocar</button></div>
  <p style="margin:12px 0 0"><button class="btn" id="ib" type="button" hidden>Instalar app</button></p>
+ <p class="small" style="margin:12px 0 0"><a href="/guia-descarte/" style="color:var(--green);font-weight:600">Abrir o guia de descarte</a></p>
  </header>
  <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Fotografar</button><button role="tab" id="t2" aria-selected="false">Enviar<b id="pend">0</b></button></div>
 
@@ -330,6 +331,8 @@ async function sync(){if(!PROG_URL||!PROG_URL.startsWith('https://')||lsGet('col
  try{const r=await fetch(PROG_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aparelho:aparelho(),cont:contagem()})});const j=await r.json();if(j.ok)lsSet('col_sync','0')}catch(e){}}
 addEventListener('online',()=>setTimeout(sync,1500));setInterval(sync,60000);
 
+/* ---------- endereço antigo: leva para o app novo da coleta (mesmos dados, mesmo site) ---------- */
+if(location.pathname.startsWith('/guia-descarte/')&&navigator.onLine){fetch('/coletar-fotos/manifest.webmanifest',{cache:'no-store'}).then(r=>{if(r.ok)location.replace('/coletar-fotos/'+location.search)}).catch(()=>{})}
 /* ---------- instalar o app ---------- */
 let DIP=null;const STAND=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const mostraIb=()=>{$('#ib').hidden=!!STAND};

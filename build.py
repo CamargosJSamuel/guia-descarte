@@ -53,4 +53,12 @@ h=hashlib.sha1(html.encode('utf-8')); h.update(col.encode('utf-8'))
 for f in IA: shutil.copy(f,'docs/ia/'); h.update(open(f,'rb').read())
 v=h.hexdigest()[:10]
 ia_list=json.dumps(['ia/'+os.path.basename(f) for f in IA])
+# pacote do app de coleta (vai para o repositório coletar-fotos, endereço próprio e instalável à parte)
+shutil.rmtree('build_coletar',ignore_errors=True); os.makedirs('build_coletar')
+open('build_coletar/index.html','w',encoding='utf-8').write(col.replace('href="coletar.webmanifest"','href="manifest.webmanifest"'))
+open('build_coletar/.nojekyll','w').close()
+for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','jsQR.js']: shutil.copy('src/static/'+f,'build_coletar/')
+shutil.copy('src/coletar_app/manifest.webmanifest','build_coletar/')
+hc=hashlib.sha1(col.encode('utf-8')).hexdigest()[:10]
+open('build_coletar/sw.js','w',encoding='utf-8').write(open('src/coletar_app/sw.js',encoding='utf-8').read().replace('%%V%%',hc))
 open('docs/sw.js','w',encoding='utf-8').write(open('src/sw.js',encoding='utf-8').read().replace('%%V%%',v).replace('%%IA%%',ia_list)); print('sw',v)
