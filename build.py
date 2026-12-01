@@ -61,6 +61,7 @@ prog=open('src/progresso.html',encoding='utf-8').read().replace('/*ITEMS*/',json
 open('build_coletar/progresso.html','w',encoding='utf-8').write(prog)
 for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','jsQR.js']: shutil.copy('src/static/'+f,'build_coletar/')
 shutil.copy('src/coletar_app/manifest.webmanifest','build_coletar/')
+shutil.copy('src/coletar_app/progresso.webmanifest','build_coletar/')
 hc=hashlib.sha1(col.encode('utf-8')).hexdigest()[:10]
 open('build_coletar/sw.js','w',encoding='utf-8').write(open('src/coletar_app/sw.js',encoding='utf-8').read().replace('%%V%%',hc))
 open('docs/sw.js','w',encoding='utf-8').write(open('src/sw.js',encoding='utf-8').read().replace('%%V%%',v).replace('%%IA%%',ia_list)); print('sw',v)

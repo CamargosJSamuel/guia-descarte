@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Progresso da coleta | Guia de Descarte</title>
-<meta name="theme-color" content="#2F6E43">
+<meta name="theme-color" content="#2F6E43"><link rel="manifest" href="progresso.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Progresso">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ footer{color:var(--mut);font-size:13px;margin-top:36px}
 </head>
 <body>
 <div class="wrap">
- <div class="top"><div><div class="eyebrow">Guia de descarte</div><h1>Progresso da coleta</h1><div class="sub" id="upd">Carregando…</div></div><button class="btn" id="rf" type="button">↻ Atualizar</button></div>
+ <div class="top"><div><div class="eyebrow">Guia de descarte</div><h1>Progresso da coleta</h1><div class="sub" id="upd">Carregando…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ib" type="button" hidden>⬇ Instalar app</button><button class="btn" id="rf" type="button">↻ Atualizar</button></div></div>
  <p class="sub" id="msg" role="status"></p>
  <div id="app" hidden>
   <div class="kpis" id="kpis"></div>
@@ -141,6 +141,16 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 $('#q').addEventListener('input',()=>{if(D)tabela(window._soma)});
 $('#rf').addEventListener('click',carrega);
 setInterval(()=>{if(!document.hidden)carrega()},60000);
+/* instalar como app */
+let DIP=null;const STAND=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!STAND)$('#ib').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
+addEventListener('appinstalled',()=>{$('#ib').hidden=true});
+$('#ib').addEventListener('click',async()=>{
+ if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ $('#msg').textContent=ios?'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Se não abrir a janela de instalação: menu do navegador (três pontos) > "Instalar app" ou "Adicionar à tela inicial".'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 carrega();
 </script>
 </body>
