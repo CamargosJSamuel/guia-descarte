@@ -157,8 +157,8 @@ const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(
 const tdone=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)});
 let META_ALL=[];
 async function carregar(){META_ALL=await rq(DB.transaction('m').objectStore('m').getAll())}
-async function salvarFoto(rec,blob){const t=DB.transaction(['m','b'],'readwrite');const id=await rq(t.objectStore('m').add(rec));t.objectStore('b').put(blob,id);await tdone(t);rec.id=id;META_ALL.push(rec);return id}
-async function apagarFoto(id){const t=DB.transaction(['m','b'],'readwrite');t.objectStore('m').delete(id);t.objectStore('b').delete(id);await tdone(t);META_ALL=META_ALL.filter(x=>x.id!==id)}
+async function salvarFoto(rec,blob){const t=DB.transaction(['m','b'],'readwrite');const id=await rq(t.objectStore('m').add(rec));t.objectStore('b').put(blob,id);await tdone(t);rec.id=id;META_ALL.push(rec);agendaSync();return id}
+async function apagarFoto(id){const r0=META_ALL.find(x=>x.id===id);if(r0&&r0.sent){const ap=apagadas();const w=r0.who||'';(ap[w]=ap[w]||{});const k=nomePasta(r0);ap[w][k]=(ap[w][k]||0)+1;lsSet('col_apag',JSON.stringify(ap))}const t=DB.transaction(['m','b'],'readwrite');t.objectStore('m').delete(id);t.objectStore('b').delete(id);await tdone(t);META_ALL=META_ALL.filter(x=>x.id!==id);agendaSync()}
 const blobDe=id=>rq(DB.transaction('b').objectStore('b').get(id));
 const chave=r=>r.i>=0?'i'+r.i:'n'+norm(r.nome||'');
 const contar=k=>META_ALL.filter(r=>chave(r)===k).length;
@@ -315,10 +315,21 @@ $('#cloudb').addEventListener('click',async()=>{
   catch(err){$('#cloudmsg').textContent=`Parou em ${ok} de ${pend.length}. Verifique a internet e toque de novo.`;$('#cloudb').disabled=false;return}}
  $('#cloudmsg').textContent=`Pronto: ${ok} foto(s) enviadas ✓`;$('#cloudb').disabled=false});
 
+/* ---------- progresso (só contagens vão para a planilha do Samuel) ---------- */
+const PROG_URL='%%PROGURL%%';
+function apagadas(){try{return JSON.parse(lsGet('col_apag')||'{}')}catch(e){return {}}}
+function aparelho(){let a=lsGet('col_dev');if(!a){a=Date.now().toString(36)+Math.random().toString(36).slice(2,8);lsSet('col_dev',a)}return a}
+function contagem(){const c=JSON.parse(JSON.stringify(apagadas()));for(const r of META_ALL){const w=r.who||'';(c[w]=c[w]||{});const k=nomePasta(r);c[w][k]=(c[w][k]||0)+1}return c}
+let SYNC_T=null;
+function agendaSync(){lsSet('col_sync','1');clearTimeout(SYNC_T);SYNC_T=setTimeout(sync,4000)}
+async function sync(){if(!PROG_URL||!PROG_URL.startsWith('https://')||lsGet('col_sync')!=='1'||!navigator.onLine)return;
+ try{const r=await fetch(PROG_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aparelho:aparelho(),cont:contagem()})});const j=await r.json();if(j.ok)lsSet('col_sync','0')}catch(e){}}
+addEventListener('online',()=>setTimeout(sync,1500));setInterval(sync,60000);
+
 /* ---------- início ---------- */
 (async()=>{
  try{DB=await dbOpen();await carregar()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="box"><b>Este navegador não deixa guardar fotos.</b> Abra o link no Chrome (Android) ou no Safari (iPhone), fora do modo privado.</div>')}
- pintaWho();lista();if(!WHO)pedeNome();
+ pintaWho();lista();if(!WHO)pedeNome();if(lsGet('col_sync')===null&&META_ALL.length)lsSet('col_sync','1');sync();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
