@@ -255,30 +255,43 @@ const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}${pad(d.getMonth()
 const nomeArq=r=>`col_${safe(r.who||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(r.ts)}_${r.id}.jpg`;
 let PARTES=[];
 const POR_PARTE=100;
+const ZIPOK=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.zip',{type:'application/zip'})]}))}catch(e){return false}};
 $('#prep').addEventListener('click',async()=>{
  const pend=META_ALL.filter(r=>!r.sent).sort((a,b)=>a.id-b.id);
  if(!pend.length){$('#prepmsg').textContent='Não há fotos novas para enviar.';$('#parts').innerHTML='';return}
  $('#prep').disabled=true;PARTES=[];$('#parts').innerHTML='';
  try{
-  const n=Math.ceil(pend.length/POR_PARTE);
-  for(let p=0;p<n;p++){
-   $('#prepmsg').textContent=`Preparando arquivo ${p+1} de ${n}…`;
-   const lote=pend.slice(p*POR_PARTE,(p+1)*POR_PARTE),files=[],csv=['arquivo;pasta;residuo_numero;residuo;lixeira;quem;data'];
-   for(const r of lote){const nm=`${nomePasta(r)}/${nomeArq(r)}`;files.push({name:nm,data:new Uint8Array(await (await blobDe(r.id)).arrayBuffer())});
-    const it=r.i>=0?ITEMS[r.i]:null;csv.push([nomeArq(r),nomePasta(r),r.i>=0?r.i+1:'',it?it.n:r.nome,it?BINS[it.b].n:'novo',r.who,new Date(r.ts).toISOString()].join(';'))}
-   files.push({name:'lista.csv',data:new TextEncoder().encode('﻿'+csv.join('\n'))});
-   const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
-   PARTES.push({blob,nome,ids:lote.map(r=>r.id)})}
-  $('#prepmsg').textContent=`Pronto: ${PARTES.length} arquivo(s). Envie um por vez.`;
-  $('#parts').innerHTML=PARTES.map((x,k)=>`<div style="margin:0"><button class="btn" style="width:100%" data-k="${k}" data-a="share" type="button">3. Enviar pelo WhatsApp: parte ${k+1} (${(x.blob.size/1048576).toFixed(1)} MB, ${x.ids.length} fotos)</button><button class="lnk" data-k="${k}" data-a="dl" type="button">Se não abrir o WhatsApp, salvar no aparelho</button></div>`).join('')}
+  if(ZIPOK()){
+   const n=Math.ceil(pend.length/POR_PARTE);
+   for(let p=0;p<n;p++){
+    $('#prepmsg').textContent=`Preparando arquivo ${p+1} de ${n}…`;
+    const lote=pend.slice(p*POR_PARTE,(p+1)*POR_PARTE),files=[],csv=['arquivo;pasta;residuo_numero;residuo;lixeira;quem;data'];
+    for(const r of lote){const nm=`${nomePasta(r)}/${nomeArq(r)}`;files.push({name:nm,data:new Uint8Array(await (await blobDe(r.id)).arrayBuffer())});
+     const it=r.i>=0?ITEMS[r.i]:null;csv.push([nomeArq(r),nomePasta(r),r.i>=0?r.i+1:'',it?it.n:r.nome,it?BINS[it.b].n:'novo',r.who,new Date(r.ts).toISOString()].join(';'))}
+    files.push({name:'lista.csv',data:new TextEncoder().encode('\ufeff'+csv.join('\n'))});
+    const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
+    PARTES.push({tipo:'zip',blob,nome,rot:`parte ${p+1} (${(blob.size/1048576).toFixed(1)} MB, ${lote.length} fotos)`,ids:lote.map(r=>r.id)})}
+  }else{
+   /* aparelho nao compartilha ZIP: envia as fotos soltas, um grupo por residuo (o nome do residuo vai na mensagem) */
+   const g={};for(const r of pend)(g[nomePasta(r)]=g[nomePasta(r)]||[]).push(r);
+   for(const pasta of Object.keys(g).sort()){const rs=g[pasta];
+    for(let i=0;i<rs.length;i+=30){const lote=rs.slice(i,i+30);
+     const files=[];for(const r of lote)files.push(new File([await blobDe(r.id)],nomeArq(r),{type:'image/jpeg'}));
+     PARTES.push({tipo:'fotos',files,texto:`${pasta} - ${WHO||''}`,rot:`${pasta} (${lote.length} fotos)`,ids:lote.map(r=>r.id)})}}
+  }
+  $('#prepmsg').textContent=`Pronto: ${PARTES.length} envio(s). Toque em cada um e escolha o WhatsApp.`;
+  $('#parts').innerHTML=PARTES.map((x,k)=>`<div style="margin:0"><button class="btn" style="width:100%" data-k="${k}" data-a="share" type="button">3. Enviar pelo WhatsApp: ${x.rot}</button>${x.tipo==='zip'?`<button class="lnk" data-k="${k}" data-a="dl" type="button">Se não abrir o WhatsApp, salvar no aparelho</button>`:''}</div>`).join('')}
  catch(err){$('#prepmsg').textContent='Não deu certo preparar as fotos. Tente com menos fotos ou avise o Samuel.'}
  $('#prep').disabled=false});
 async function marcaEnviadas(ids){const t=DB.transaction('m','readwrite'),s=t.objectStore('m');for(const id of ids){const r=await rq(s.get(id));if(r){r.sent=true;s.put(r)}}await tdone(t);await carregar();lista()}
 $('#parts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=PARTES[+b.dataset.k];if(!x)return;
- const file=new File([x.blob],x.nome,{type:'application/zip'});
- if(b.dataset.a==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){
-  try{await navigator.share({files:[file],title:'Fotos de resíduos',text:'Fotos para o guia de descarte ('+(WHO||'')+')'});await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar.')}
-  return}
+ if(b.dataset.a==='share'){
+  const dados=x.tipo==='zip'?{files:[new File([x.blob],x.nome,{type:'application/zip'})],title:'Fotos de resíduos',text:'Fotos para o guia de descarte ('+(WHO||'')+')'}:{files:x.files,title:x.texto,text:x.texto};
+  if(navigator.canShare&&navigator.canShare(dados)){
+   try{await navigator.share(dados);await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Avise o Samuel.')}
+   return}
+  toast('Este aparelho não permite compartilhar direto. Avise o Samuel.');return}
+ if(x.tipo!=='zip')return;
  const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  if(confirm('O arquivo foi baixado? Marcar estas fotos como enviadas?'))await marcaEnviadas(x.ids)});
 $('#clean').addEventListener('click',async()=>{const s=META_ALL.filter(r=>r.sent);if(!s.length){toast('Nenhuma foto enviada para apagar');return}
