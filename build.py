@@ -63,6 +63,14 @@ for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-ico
 shutil.copy('src/coletar_app/manifest.webmanifest','build_coletar/')
 shutil.copy('src/coletar_app/progresso.webmanifest','build_coletar/')
 for f in glob.glob('src/coletar_app/*.png'): shutil.copy(f,'build_coletar/')
+# pacote do painel de progresso (repositório próprio progresso-coleta, instalável à parte do app de coleta)
+shutil.rmtree('build_progresso',ignore_errors=True); os.makedirs('build_progresso')
+open('build_progresso/index.html','w',encoding='utf-8').write(prog)
+open('build_progresso/.nojekyll','w').close()
+for f in glob.glob('src/coletar_app/progresso-*.png'): shutil.copy(f,'build_progresso/')
+shutil.copy('src/progresso_app/progresso.webmanifest','build_progresso/')
+hp=hashlib.sha1(prog.encode('utf-8')).hexdigest()[:10]
+open('build_progresso/sw.js','w',encoding='utf-8').write(open('src/progresso_app/sw.js',encoding='utf-8').read().replace('%%V%%',hp))
 hc=hashlib.sha1(col.encode('utf-8')).hexdigest()[:10]
 open('build_coletar/sw.js','w',encoding='utf-8').write(open('src/coletar_app/sw.js',encoding='utf-8').read().replace('%%V%%',hc))
 open('docs/sw.js','w',encoding='utf-8').write(open('src/sw.js',encoding='utf-8').read().replace('%%V%%',v).replace('%%IA%%',ia_list)); print('sw',v)
