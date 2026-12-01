@@ -321,7 +321,9 @@ $('#cloudb').addEventListener('click',async()=>{
 const PROG_URL='https://script.google.com/macros/s/AKfycbzAiiZc-xs-BlnDgcE5mNEUqwNyTHmOueE55bsc-IrSmEIp04mF_Gd0g72PRGnIJeiK/exec';
 function apagadas(){try{return JSON.parse(lsGet('col_apag')||'{}')}catch(e){return {}}}
 function aparelho(){let a=lsGet('col_dev');if(!a){a=Date.now().toString(36)+Math.random().toString(36).slice(2,8);lsSet('col_dev',a)}return a}
-function contagem(){const c=JSON.parse(JSON.stringify(apagadas()));for(const r of META_ALL){const w=r.who||'';(c[w]=c[w]||{});const k=nomePasta(r);c[w][k]=(c[w][k]||0)+1}return c}
+function contagem(){const c=JSON.parse(JSON.stringify(apagadas())),ult={};for(const r of META_ALL){const w=r.who||'';(c[w]=c[w]||{});const k=nomePasta(r);c[w][k]=(c[w][k]||0)+1;ult[w]=Math.max(ult[w]||0,r.ts||0)}
+ /* hora da ultima foto vai como linha especial (o fuso do script atrasava a hora em 8 h) */
+ for(const w of Object.keys(ult))if(ult[w])c[w]['~ultima|'+ult[w]]=1;return c}
 let SYNC_T=null;
 function agendaSync(){lsSet('col_sync','1');clearTimeout(SYNC_T);SYNC_T=setTimeout(sync,4000)}
 async function sync(){if(!PROG_URL||!PROG_URL.startsWith('https://')||lsGet('col_sync')!=='1'||!navigator.onLine)return;
@@ -347,7 +349,7 @@ $('#insx').addEventListener('click',()=>{$('#ins').hidden=true});
 /* ---------- início ---------- */
 (async()=>{
  try{DB=await dbOpen();await carregar()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="box"><b>Este navegador não deixa guardar fotos.</b> Abra o link no Chrome (Android) ou no Safari (iPhone), fora do modo privado.</div>')}
- pintaWho();mostraIb();lista();if(!WHO)pedeNome();if(lsGet('col_sync')===null&&META_ALL.length)lsSet('col_sync','1');sync();
+ pintaWho();mostraIb();lista();if(!WHO)pedeNome();if(META_ALL.length)lsSet('col_sync','1');sync();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
