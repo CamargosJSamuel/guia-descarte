@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
+ia_treino/dados/
+.venv-ia/
+ia_treino/fotos_reais/
