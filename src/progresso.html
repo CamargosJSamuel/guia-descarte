@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Progresso da coleta | Guia de Descarte</title>
+<meta name="theme-color" content="#2F6E43">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EF;--card:#FFFFFF;--ink:#24301E;--mut:#5C6B52;--green:#2F6E43;--olive:#7A992E;--line:#E3EBC9;--warn:#B07A1C;--bad:#B3402A;--shadow:0 1px 2px rgba(36,48,30,.06),0 8px 24px rgba(36,48,30,.06);
+--fd:"Barlow Condensed","Liberation Sans Narrow",Arial Narrow,sans-serif;--fb:"Barlow",system-ui,-apple-system,Segoe UI,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121C16;--card:#1B2921;--ink:#EAF1DF;--mut:#A8B89A;--green:#7FC08F;--olive:#A5C456;--line:#2B3B30;--warn:#E0B060;--bad:#E58A74;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 56px}
+h1,h2{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
+h1{font-size:clamp(34px,7vw,52px);color:var(--green)}
+h2{font-size:26px;color:var(--green);margin:30px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:20px 0 6px}
+.eyebrow{font-family:var(--fd);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);font-size:14px}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;background:var(--green);color:#fff;font:700 15px var(--fb);display:inline-flex;align-items:center;gap:8px}
+:root .btn{color:#fff}@media (prefers-color-scheme:dark){.btn{color:#10261A}}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font:700 36px/1.05 var(--fd);color:var(--green)}.kpi span{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.bar{display:flex;height:16px;border-radius:999px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%}.bar .a{background:var(--green)}.bar .b{background:var(--green);opacity:.4}
+.leg{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.pc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pc strong{font:600 20px var(--fb)}.pc .hd b{color:var(--green);font-size:24px;white-space:nowrap}
+.pc .bar{margin:10px 0 8px}.pc .meta{color:var(--mut);font-size:14px}.pc .meta b{color:var(--ink);font-weight:600}
+.pc ul{margin:10px 0 0;padding:0;list-style:none;font-size:14px}.pc li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.pc li span:last-child{color:var(--mut);white-space:nowrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input{flex:1;min-width:180px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:500 15px var(--fb)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}.seg button{all:unset;cursor:pointer;padding:0 14px;min-height:42px;display:inline-flex;align-items:center;font:600 14px var(--fb);color:var(--mut)}.seg button[aria-pressed="true"]{background:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#10261A}}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font:600 13px var(--fb);color:var(--mut);cursor:default}tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}td.r{white-space:normal;min-width:200px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0;border:1px solid #0003}
+.num{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid var(--line)}.chip.ok{background:var(--green);color:#fff;border-color:var(--green)}.chip.an{color:var(--warn);border-color:var(--warn)}.chip.zz{color:var(--mut)}
+@media (prefers-color-scheme:dark){.chip.ok{color:#10261A}}
+.mini{display:inline-block;width:60px;height:6px;border-radius:6px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}.mini i{display:block;height:100%;background:var(--green)}
+.msg{color:var(--mut);padding:18px;text-align:center}
+.novos{display:flex;flex-wrap:wrap;gap:8px}
+footer{color:var(--mut);font-size:13px;margin-top:36px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><div class="eyebrow">Guia de descarte</div><h1>Progresso da coleta</h1><div class="sub" id="upd">Carregando…</div></div><button class="btn" id="rf" type="button">↻ Atualizar</button></div>
+ <p class="sub" id="msg" role="status"></p>
+ <div id="app" hidden>
+  <div class="kpis" id="kpis"></div>
+  <h2>Meta geral</h2>
+  <div class="card"><div class="bar" id="gbar" role="img"></div><div class="leg"><span><i style="background:var(--green)"></i>na meta (10 ou mais fotos, somando todos)</span><span><i style="background:var(--green);opacity:.4"></i>em andamento</span><span><i style="background:var(--line)"></i>sem foto</span></div></div>
+  <h2>Coletores</h2>
+  <div class="people" id="people"></div>
+  <h2>Por resíduo</h2>
+  <div class="tools"><input id="q" type="search" placeholder="Buscar resíduo" aria-label="Buscar resíduo"><div class="seg" role="group" aria-label="Filtro"><button type="button" data-f="all" aria-pressed="true">Todos</button><button type="button" data-f="falta" aria-pressed="false">Faltam</button><button type="button" data-f="meta" aria-pressed="false">Na meta</button></div></div>
+  <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div id="novosw" hidden><h2>Resíduos novos sugeridos</h2><div class="novos" id="novos"></div></div>
+ </div>
+ <footer>Última revisão: %%REV%% · Meta: 10 fotos por resíduo, somando todos os coletores. Só nomes e contagens são enviados pelos celulares; as fotos ficam com cada coletor até o envio.</footer>
+</div>
+<script>
+const ITEMS=/*ITEMS*/,BINS=/*BINS*/,PROG_URL='%%PROGURL%%',META=10;
+/* testes antigos: ignorados enquanto a ultima foto for anterior a este corte; fotos novas passam a contar */
+const IGN=['Samuel','Jhonnathan Rufini'],CORTE=Date.parse('2026-12-01T15:05:00-03:00');
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sf=s=>String(s).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60)||'sem-nome';
+const NOMES=ITEMS.map((it,k)=>`${String(k+1).padStart(2,'0')} - ${sf(it.n)}`);
+/* o script grava a hora no fuso de Los Angeles em planilha GMT: devolve a hora real quando o celular ainda nao mandou a hora da ultima foto */
+function corrige(v){if(!v)return 0;try{const g=new Date(v+8*36e5),s=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'shortOffset'}).formatToParts(g).find(x=>x.type==='timeZoneName').value,o=+((s.match(/GMT([+-]\d+)/)||[])[1]||-8);return v-o*36e5}catch(e){return v+8*36e5}}
+function quando(t){if(!t)return'—';const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} dia(s)`}
+let D=null,F='all';
+async function carrega(){
+ $('#rf').disabled=true;$('#msg').textContent='';
+ if(!PROG_URL.startsWith('https://')){$('#msg').textContent='Falta configurar a planilha de progresso.';$('#rf').disabled=false;return}
+ try{const j=await (await fetch(PROG_URL)).json();if(!j.ok)throw 0;
+  const ps=j.pessoas.map(p=>{const res=Object.assign({},p.res||{});let ult=0,tot=0;for(const k of Object.keys(res)){if(k.startsWith('~ultima|')){ult=Math.max(ult,+k.split('|')[1]||0);delete res[k]}else tot+=res[k]}
+   p={quem:p.quem,total:tot,ultimo:ult||corrige(p.ultimo),res};return IGN.includes(p.quem)&&p.ultimo<CORTE?null:p}).filter(Boolean);
+  D=ps;$('#upd').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · atualiza sozinho a cada minuto';
+  if(!ps.length){$('#app').hidden=true;$('#msg').textContent='Ninguém enviou fotos ainda. A contagem aparece quando o celular do coletor tiver internet.'}
+  else{$('#app').hidden=false;pinta()}
+ }catch(e){$('#msg').textContent='Não foi possível carregar o progresso agora (precisa de internet).';$('#upd').textContent='Sem atualização'}
+ $('#rf').disabled=false}
+function pinta(){
+ const ps=D,soma={},novos={};
+ NOMES.forEach(n=>{soma[n]=ps.reduce((a,p)=>a+(p.res[n]||0),0)});
+ ps.forEach(p=>Object.keys(p.res).forEach(k=>{if(!NOMES.includes(k))novos[k]=(novos[k]||0)+p.res[k]}));
+ const total=ps.reduce((a,p)=>a+p.total,0),comFoto=NOMES.filter(n=>soma[n]>0).length,naMeta=NOMES.filter(n=>soma[n]>=META).length,andam=comFoto-naMeta,ult=Math.max(...ps.map(p=>p.ultimo));
+ $('#kpis').innerHTML=[[total,'fotos no total'],[`${comFoto}/${NOMES.length}`,'resíduos com foto'],[naMeta,'resíduos na meta'],[ps.length,'coletores'],[quando(ult),'última foto']].map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
+ const pc=v=>(100*v/NOMES.length).toFixed(1);
+ $('#gbar').innerHTML=`<i class="a" style="width:${pc(naMeta)}%"></i><i class="b" style="width:${pc(andam)}%"></i>`;$('#gbar').setAttribute('aria-label',`${naMeta} de ${NOMES.length} resíduos na meta`);
+ $('#people').innerHTML=ps.map(p=>{const ch=NOMES.filter(n=>(p.res[n]||0)>=META).length,an=NOMES.filter(n=>p.res[n]>0&&p.res[n]<META).length,top=NOMES.filter(n=>p.res[n]).sort((x,y)=>p.res[y]-p.res[x]).slice(0,5);
+  return `<div class="card pc"><div class="hd"><strong>${esc(p.quem)}</strong><b>${p.total} fotos</b></div><div class="bar" role="img" aria-label="${ch} resíduos na meta"><i class="a" style="width:${pc(ch)}%"></i><i class="b" style="width:${pc(an)}%"></i></div><div class="meta"><b>${ch}</b> de ${NOMES.length} na meta · ${an} em andamento · última foto ${quando(p.ultimo)}</div>${top.length?`<ul aria-label="Resíduos com mais fotos">${top.map(n=>`<li><span>${esc(n)}</span><span>${p.res[n]}</span></li>`).join('')}</ul>`:''}</div>`}).join('');
+ $('#th').innerHTML=`<tr><th>Resíduo</th>${ps.map(p=>`<th class="n">${esc(p.quem.split(' ')[0])}</th>`).join('')}<th class="n">Total</th><th>Situação</th></tr>`;
+ tabela(soma);
+ const nk=Object.keys(novos);$('#novosw').hidden=!nk.length;$('#novos').innerHTML=nk.map(k=>`<span class="chip">${esc(k.replace(/^NOVO - /,''))} · ${novos[k]}</span>`).join('');
+ window._soma=soma}
+function tabela(soma){
+ const q=$('#q').value.trim().toLowerCase(),ps=D;
+ const lin=NOMES.map((n,k)=>({n,k,v:soma[n]})).filter(x=>(F==='all'||(F==='falta'&&x.v<META)||(F==='meta'&&x.v>=META))&&(!q||ITEMS[x.k].n.toLowerCase().includes(q)||BINS[ITEMS[x.k].b].n.toLowerCase().includes(q)));
+ lin.sort((a,b)=>F==='falta'?b.v-a.v:a.k-b.k);
+ $('#tb').innerHTML=lin.length?lin.map(({n,k,v})=>{const it=ITEMS[k],bn=BINS[it.b],st=v>=META?['ok','Na meta']:v>0?['an','Em andamento']:['zz','Sem foto'];
+  return `<tr><td class="r"><span class="dot" style="background:${bn.c}" title="${esc(bn.n)}"></span><span class="num">${String(k+1).padStart(2,'0')}</span>${esc(it.n)}</td>${ps.map(p=>`<td class="n">${p.res[n]||'<span style="color:var(--mut)">–</span>'}</td>`).join('')}<td class="n"><b>${v}</b><span class="mini"><i style="width:${Math.min(100,100*v/META)}%"></i></span></td><td><span class="chip ${st[0]}">${st[1]}</span></td></tr>`}).join(''):`<tr><td class="msg" colspan="${ps.length+3}">Nenhum resíduo neste filtro.</td></tr>`}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{F=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(D)tabela(window._soma)}));
+$('#q').addEventListener('input',()=>{if(D)tabela(window._soma)});
+$('#rf').addEventListener('click',carrega);
+setInterval(()=>{if(!document.hidden)carrega()},60000);
+carrega();
+</script>
+</body>
+</html>

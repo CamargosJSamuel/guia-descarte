@@ -57,6 +57,8 @@ ia_list=json.dumps(['ia/'+os.path.basename(f) for f in IA])
 shutil.rmtree('build_coletar',ignore_errors=True); os.makedirs('build_coletar')
 open('build_coletar/index.html','w',encoding='utf-8').write(col.replace('href="coletar.webmanifest"','href="manifest.webmanifest"'))
 open('build_coletar/.nojekyll','w').close()
+prog=open('src/progresso.html',encoding='utf-8').read().replace('/*ITEMS*/',json.dumps([dict(n=it['n'],b=it['b']) for it in items],ensure_ascii=False)).replace('/*BINS*/',json.dumps({k:dict(n=v[0],c=v[1]) for k,v in B.items()},ensure_ascii=False)).replace('%%PROGURL%%',PROGURL).replace('%%REV%%',REV)
+open('build_coletar/progresso.html','w',encoding='utf-8').write(prog)
 for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','jsQR.js']: shutil.copy('src/static/'+f,'build_coletar/')
 shutil.copy('src/coletar_app/manifest.webmanifest','build_coletar/')
 hc=hashlib.sha1(col.encode('utf-8')).hexdigest()[:10]
