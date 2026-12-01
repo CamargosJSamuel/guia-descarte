@@ -259,7 +259,7 @@ footer{padding-bottom:90px}
 <body>
 <header><div class="wrap top">
  <div class="plate kdp"><img src="%%KDP%%" alt="Keurig Dr Pepper | Coffee Operating Unit"></div>
- <div class="rt"><div class="rev">Última revisão<br>%%REV%%</div><button class="ib" id="ib" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Instalar app</button><button class="ib ibq" id="qrb" aria-label="Mostrar QR Code do guia" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-3"/></svg></button></div>
+ <div class="rt"><div class="rev">Última revisão<br>%%REV%%<br><span id="chk">Checado: —</span></div><button class="ib" id="ib" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Instalar app</button><button class="ib ibq" id="qrb" aria-label="Mostrar QR Code do guia" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-3"/></svg></button></div>
 </div></header>
 <nav class="tabs" aria-label="Seções"><div class="wrap tabin" role="tablist">
  <button class="tab" role="tab" id="t-guia" aria-selected="true" data-v="guia">Guia</button>
@@ -484,7 +484,7 @@ const renderBase=render;
 render=function(){renderBase();clearTimeout(missT);if(!STATS.code||term.length<3||document.querySelector('#grid .item'))return;
  missT=setTimeout(()=>{const k=term.slice(0,40);if(missSeen.has(k))return;missSeen.add(k);stat('sem-resultado/'+k,k)},1500)};
 /* instalação no celular e uso sem internet */
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const chkEl=document.querySelector('#chk'),chkK='gd_chk_guia';const chkShow=()=>{try{const t=+localStorage.getItem(chkK);if(t&&chkEl){const d=new Date(t),p=n=>String(n).padStart(2,'0');chkEl.textContent='Checado em '+p(d.getDate())+'/'+p(d.getMonth()+1)+' às '+p(d.getHours())+':'+p(d.getMinutes())}}catch(e){}};chkShow();if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update().then(()=>{try{localStorage.setItem(chkK,String(Date.now()))}catch(e){}chkShow()})).catch(()=>{}));
 let dip=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function showIb(){$('#ib').hidden=standalone||false}

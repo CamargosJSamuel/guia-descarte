@@ -67,8 +67,8 @@ footer{color:var(--mut);font-size:14px;margin-top:36px}
 </head>
 <body>
 <div class="wrap">
- <div class="top"><div><div class="eyebrow">Guia de descarte</div><h1>Progresso da coleta</h1><div class="sub" id="upd">Carregando…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ib" type="button" hidden>⬇ Instalar app</button><button class="btn" id="rf" type="button">↻ Atualizar</button></div></div>
- <nav class="sn" aria-label="Seções"><a href="#">Resumo</a><a href="#meta">Meta</a><a href="#visao">Visão geral</a><a href="#colet">Coletores</a><a href="#res">Resíduos</a><span class="sp"></span><a class="ex" href="/coletar-fotos/">Coleta</a><a class="ex" href="/guia-descarte/">Guia</a><button type="button" id="zb" aria-label="Aumentar o tamanho do texto" title="Tamanho do texto">Aa</button></nav>
+ <div class="top"><div><h1>Progresso da coleta</h1><div class="sub" id="upd">Carregando…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ib" type="button" hidden>⬇ Instalar app</button><button class="btn" id="rf" type="button">↻ Atualizar</button></div></div>
+ <nav class="sn" aria-label="Seções"><a href="#">Resumo</a><a href="#meta">Meta</a><a href="#visao">Visão geral</a><a href="#colet">Coletores</a><a href="#res">Resíduos</a></nav>
  <p class="sub" id="msg" role="status"></p>
  <div id="app" hidden>
   <div class="kpis" id="kpis"></div>
@@ -161,11 +161,8 @@ $('#ib').addEventListener('click',async()=>{
  $('#msg').textContent=ios?'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Se não abrir a janela de instalação: menu do navegador (três pontos) > "Instalar app" ou "Adicionar à tela inicial".'});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 carrega();
-/* tamanho do texto (mesma preferência do guia) e voltar ao topo */
-(()=>{const ZS=[1,1.15,1.3];let zi=0;try{zi=Math.min(2,Math.max(0,+localStorage.getItem('gd_z')||0))}catch(e){}
- const zoom=n=>{zi=n;document.querySelectorAll('.top,#app,footer').forEach(x=>x.style.zoom=ZS[zi]);$('#zb').textContent=['Aa','A+','A++'][zi];try{localStorage.setItem('gd_z',String(zi))}catch(e){}};
- $('#zb').addEventListener('click',()=>zoom((zi+1)%3));zoom(zi);
- const tt=$('#totop');addEventListener('scroll',()=>{tt.hidden=scrollY<700},{passive:true});tt.addEventListener('click',()=>scrollTo({top:0}))})();
+/* voltar ao topo */
+(()=>{const tt=$('#totop');addEventListener('scroll',()=>{tt.hidden=scrollY<700},{passive:true});tt.addEventListener('click',()=>scrollTo({top:0}))})();
 </script>
 </body>
 </html>

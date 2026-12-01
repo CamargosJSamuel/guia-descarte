@@ -112,7 +112,7 @@ footer{margin:28px 0 0;padding-top:14px;border-top:2px solid var(--line);display
  <footer>
   <p class="small" style="margin:0">Escolha o resíduo, tire a foto e pronto. As fotos ajudam o guia a reconhecer cada resíduo.</p>
   <button class="btn" id="ib" type="button" hidden>Instalar app</button>
-  <p class="small" style="margin:0;color:var(--mut)">Última revisão: <b>01/12/2026 às 16:48</b></p>
+  <p class="small" style="margin:0;color:var(--mut)">Última revisão: <b>01/12/2026 às 16:55</b><br><span id="chk">Checado: —</span></p>
  </footer>
 </div>
 <button class="totop" id="totop" type="button" aria-label="Voltar ao topo" hidden>↑</button>
@@ -367,7 +367,7 @@ if(new URLSearchParams(location.search).has('painel'))location.replace('progress
  try{DB=await dbOpen();await carregar()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="box"><b>Este navegador não deixa guardar fotos.</b> Abra o link no Chrome (Android) ou no Safari (iPhone), fora do modo privado.</div>')}
  pintaWho();mostraIb();lista();if(!WHO)pedeNome();if(META_ALL.length)lsSet('col_sync','1');sync();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const chkEl=document.querySelector('#chk'),chkK='gd_chk_col';const chkShow=()=>{try{const t=+localStorage.getItem(chkK);if(t&&chkEl){const d=new Date(t),p=n=>String(n).padStart(2,'0');chkEl.textContent='Checado em '+p(d.getDate())+'/'+p(d.getMonth()+1)+' às '+p(d.getHours())+':'+p(d.getMinutes())}}catch(e){}};chkShow();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update().then(()=>{try{localStorage.setItem(chkK,String(Date.now()))}catch(e){}chkShow()})).catch(()=>{});
 })();
 /* tamanho do texto (mesma preferência do guia), voltar ao topo e botão Voltar do celular */
 (()=>{const ZS=[1,1.15,1.3];let zi=0;try{zi=Math.min(2,Math.max(0,+localStorage.getItem('gd_z')||0))}catch(e){}
