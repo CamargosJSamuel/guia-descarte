@@ -42,7 +42,7 @@ html=html.replace('%%PROGURL%%',PROGURL)
 open('docs/index.html','w',encoding='utf-8').write(html); print(len(html)/1e6,'MB')
 # página de coleta de fotos (link separado: coletar.html), usa os mesmos resíduos e fotos de referência
 col=open('src/coletar.html',encoding='utf-8').read().replace('/*ITEMS*/',json.dumps(items,ensure_ascii=False)).replace('/*BINS*/',json.dumps({k:dict(n=v[0],c=v[1],t=v[2]) for k,v in B.items()},ensure_ascii=False)).replace('/*IMGS*/',json.dumps(imgs))
-col=col.replace('%%PROGURL%%',PROGURL)
+col=col.replace('%%PROGURL%%',PROGURL).replace('%%REV%%',REV)
 open('docs/coletar.html','w',encoding='utf-8').write(col); print('coletar',len(col)/1e6,'MB')
 
 # arquivos estáticos (ícones, manifesto) e service worker com versão do conteúdo
