@@ -72,7 +72,8 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:50;background:#24301E;color:#fff;padding:14px 22px;border-radius:999px;font:700 18px var(--fb);opacity:0;pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .nmin{width:100%;min-height:58px;border-radius:18px;border:2px solid var(--line);padding:0 16px;font:500 20px var(--fb);background:var(--card);color:var(--ink);margin:10px 0}
-.parts{display:grid;gap:10px;margin:10px 0}
+.parts{display:grid;gap:12px;margin:10px 0}
+.lnk{all:unset;display:block;margin:8px 0 0;color:var(--green);font:600 15px var(--fb);text-decoration:underline;cursor:pointer}
 @media (prefers-color-scheme:dark){:root{--bg:#121C16;--card:#1B2921;--ink:#EAF1DF;--mut:#A8B89A;--green:#7FC08F;--olive:#A5C456;--line:#2B3B30}.tabs button[aria-selected="true"],.shot,.btn{color:#10261a}.chip[aria-pressed="true"]{color:#10261a}.card .cnt{color:#10261a}.toast{background:#EAF1DF;color:#10261a}}
 </style>
 </head>
@@ -94,10 +95,10 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
  </main>
 
  <main id="v2" hidden>
-  <div class="box"><h2>Enviar as fotos</h2>
+  <div class="box"><h2>Enviar as fotos pelo WhatsApp</h2>
    <p><b id="pend2">0</b> foto(s) ainda não enviada(s).</p>
-   <p class="small">Passo 1: toque em <b>Preparar</b>. Passo 2: toque em cada arquivo para enviar (Teams, WhatsApp ou e-mail) para o Samuel.</p>
-   <div class="acts"><button class="btn" id="prep" type="button">Preparar fotos para enviar</button></div>
+   <p class="small"><b>1.</b> Abra a conversa com o Samuel (só na primeira vez).<br><b>2.</b> Toque em <b>Preparar fotos</b>.<br><b>3.</b> Toque em <b>Enviar pelo WhatsApp</b>, escolha <b>WhatsApp</b> e depois o <b>Samuel</b>.</p>
+   <div class="acts"><a class="btn alt" id="wa" href="https://wa.me/qr/SA2UZZCNP2L4F1" target="_blank" rel="noopener">1. Abrir conversa com o Samuel</a><button class="btn" id="prep" type="button">2. Preparar fotos</button></div>
    <p id="prepmsg" class="small"></p><div class="parts" id="parts"></div>
   </div>
   <div class="box" id="cloud" hidden><h2>Enviar direto</h2><p class="small">Envia as fotos automaticamente para a pasta do projeto. Precisa de internet.</p><div class="acts"><button class="btn" id="cloudb" type="button">Enviar agora</button></div><p id="cloudmsg" class="small"></p></div>
@@ -268,15 +269,15 @@ $('#prep').addEventListener('click',async()=>{
    files.push({name:'lista.csv',data:new TextEncoder().encode('﻿'+csv.join('\n'))});
    const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
    PARTES.push({blob,nome,ids:lote.map(r=>r.id)})}
-  $('#prepmsg').textContent=`Pronto: ${PARTES.length} arquivo(s). Toque em cada um para enviar.`;
-  $('#parts').innerHTML=PARTES.map((x,k)=>`<div class="acts" style="margin:0"><button class="btn" data-k="${k}" data-a="share" type="button">Enviar parte ${k+1} (${(x.blob.size/1048576).toFixed(1)} MB, ${x.ids.length} fotos)</button><button class="btn alt" data-k="${k}" data-a="dl" type="button">Baixar</button></div>`).join('')}
+  $('#prepmsg').textContent=`Pronto: ${PARTES.length} arquivo(s). Envie um por vez.`;
+  $('#parts').innerHTML=PARTES.map((x,k)=>`<div style="margin:0"><button class="btn" style="width:100%" data-k="${k}" data-a="share" type="button">3. Enviar pelo WhatsApp: parte ${k+1} (${(x.blob.size/1048576).toFixed(1)} MB, ${x.ids.length} fotos)</button><button class="lnk" data-k="${k}" data-a="dl" type="button">Se não abrir o WhatsApp, salvar no aparelho</button></div>`).join('')}
  catch(err){$('#prepmsg').textContent='Não deu certo preparar as fotos. Tente com menos fotos ou avise o Samuel.'}
  $('#prep').disabled=false});
 async function marcaEnviadas(ids){const t=DB.transaction('m','readwrite'),s=t.objectStore('m');for(const id of ids){const r=await rq(s.get(id));if(r){r.sent=true;s.put(r)}}await tdone(t);await carregar();lista()}
 $('#parts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=PARTES[+b.dataset.k];if(!x)return;
  const file=new File([x.blob],x.nome,{type:'application/zip'});
  if(b.dataset.a==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){
-  try{await navigator.share({files:[file],title:'Fotos de resíduos',text:'Fotos para o guia de descarte'});await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar.')}
+  try{await navigator.share({files:[file],title:'Fotos de resíduos',text:'Fotos para o guia de descarte ('+(WHO||'')+')'});await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar.')}
   return}
  const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  if(confirm('O arquivo foi baixado? Marcar estas fotos como enviadas?'))await marcaEnviadas(x.ids)});

@@ -231,6 +231,9 @@ footer{padding-bottom:90px}
 .srow .search{flex:1;min-width:0}
 .camb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:56px;padding:0 18px;border:0;border-radius:18px;background:var(--green);color:#fff;font:700 16px var(--fb);cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
 .camb[hidden]{display:none}
+#colq{padding:6px 0 26px}.colq{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.colq .qrc{width:170px;flex:none;background:#fff;border-radius:14px;padding:6px}.colq .qrc svg{display:block;width:100%;height:auto}
+.colq h2{font-size:28px;color:var(--green);margin-bottom:6px}.colq p{margin:4px 0}.colq .lk{font-size:14px;color:var(--mut);word-break:break-all}
 .camb:hover{transform:translateY(-1px)}.camb:active{transform:scale(.97)}
 .camb:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
 .camb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -316,6 +319,7 @@ footer{padding-bottom:90px}
   <a class="btn alt" id="chw" href="https://wa.me/qr/SA2UZZCNP2L4F1" target="_blank" rel="noopener">Falar pelo WhatsApp</a>
   <a class="chl" id="sh" href="#" target="_blank" rel="noopener">Compartilhar o guia</a></div>
 </div>
+<section id="colq" hidden><div class="wrap"><div class="colq"><div class="qrc">%%QRCOL%%</div><div><h2>Coletar fotos de resíduos</h2><p>Para quem vai fotografar os resíduos: aponte a câmera para o QR Code ou abra o link. As fotos ajudam o guia a aprender.</p><p class="lk">camargosjsamuel.github.io/guia-descarte/coletar.html</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0"><a class="btn" id="colwa" href="https://wa.me/?text=Link%20para%20coletar%20fotos%20dos%20res%C3%ADduos%3A%20https%3A%2F%2Fcamargosjsamuel.github.io%2Fguia-descarte%2Fcoletar.html" target="_blank" rel="noopener">Enviar link pelo WhatsApp</a><a class="btn alt" href="coletar.html">Abrir a página</a></p></div></div></div></section>
 <footer><div class="wrap in"><div class="plate kdp"><img src="%%KDP%%" alt="Keurig Dr Pepper | Coffee Operating Unit"></div><p>Saúde, Meio Ambiente e Segurança · Última revisão: %%REV%%</p></div></footer>
 <div class="qro" id="qro" hidden role="dialog" aria-modal="true" aria-label="QR Code do guia">%%QR%%<p>Aponte a câmera do celular para abrir o guia</p><small>camargosjsamuel.github.io/guia-descarte</small><button class="btn" id="qrx">Fechar</button></div>
 
@@ -521,7 +525,7 @@ async function identificar(file){lastF=$('#camb');const url=URL.createObjectURL(
   $('#idb').addEventListener('click',()=>{closeI();$('#q').focus()})}}
 /* identificar por foto: em teste, só aparece com ?ia=1 (fica salvo no aparelho; ?ia=0 desliga) */
 const IAON=(()=>{try{const p=new URLSearchParams(location.search).get('ia');if(p==='1')localStorage.setItem('ia','1');else if(p==='0')localStorage.removeItem('ia');return localStorage.getItem('ia')==='1'}catch(e){return new URLSearchParams(location.search).get('ia')==='1'}})();
-if(IAON){$('#camb').hidden=false;document.querySelector('.lead').textContent='Digite o nome do resíduo ou tire uma foto e veja em qual lixeira ele deve ser descartado.'}
+if(IAON){$('#colq').hidden=false;$('#camb').hidden=false;document.querySelector('.lead').textContent='Digite o nome do resíduo ou tire uma foto e veja em qual lixeira ele deve ser descartado.'}
 $('#camb').addEventListener('click',()=>{$('#camf').value='';$('#camf').click();iaModel().catch(()=>{})});
 $('#camf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)identificar(f)});
 $('#ib').addEventListener('click',instalar);showIb();
