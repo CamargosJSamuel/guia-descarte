@@ -84,6 +84,7 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
   <h1>Coletar fotos</h1>
   <p class="lead">Escolha o resíduo, tire a foto e pronto. As fotos ajudam o guia a reconhecer cada resíduo.</p>
   <div class="who">Quem está fotografando: <b id="whon">—</b> <button id="whb" type="button">trocar</button></div>
+ <p style="margin:12px 0 0"><button class="btn" id="ib" type="button" hidden>Instalar app</button></p>
  </header>
  <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Fotografar</button><button role="tab" id="t2" aria-selected="false">Enviar<b id="pend">0</b></button></div>
 
@@ -107,6 +108,7 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
 </div>
 
 <div class="ov" id="scan" hidden role="dialog" aria-modal="true" aria-label="Ler QR Code"><div class="ovi"><h2>Aponte para o QR do Samuel</h2><video id="scv" playsinline muted style="width:100%;border-radius:18px;background:#000;aspect-ratio:3/4;object-fit:cover"></video><p id="scm" class="small">Abrindo a câmera…</p><div class="acts"><button class="btn alt" id="scx" type="button">Cancelar</button></div></div></div>
+<div class="ov" id="ins" hidden role="dialog" aria-modal="true" aria-label="Instalar o app"><div class="ovi"><h2>Instalar no celular</h2><ol class="small" id="insl" style="padding-left:20px;line-height:1.6"></ol><div class="acts"><button class="btn" id="insx" type="button">Entendi</button></div></div></div>
 <div class="ov" id="cap" hidden role="dialog" aria-modal="true" aria-label="Tirar fotos">
  <div class="ovi">
   <button class="back" id="capx" type="button">← Voltar à lista</button>
@@ -326,10 +328,26 @@ async function sync(){if(!PROG_URL||!PROG_URL.startsWith('https://')||lsGet('col
  try{const r=await fetch(PROG_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aparelho:aparelho(),cont:contagem()})});const j=await r.json();if(j.ok)lsSet('col_sync','0')}catch(e){}}
 addEventListener('online',()=>setTimeout(sync,1500));setInterval(sync,60000);
 
+/* ---------- instalar o app ---------- */
+let DIP=null;const STAND=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const mostraIb=()=>{$('#ib').hidden=!!STAND};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
+addEventListener('appinstalled',()=>{$('#ib').hidden=true});
+$('#ib').addEventListener('click',async()=>{
+ if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;return}
+ const ua=navigator.userAgent,ipad=/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),iph=/iPhone|iPod/i.test(ua),outro=/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+ let p;
+ if((ipad||iph)&&outro)p='Abra este endereço no <b>Safari</b>. Outros navegadores do iPhone e do iPad não instalam o app.';
+ else if(ipad)p='No Safari, toque em <b>Compartilhar</b> (o quadrado com uma seta para cima), no alto da tela, e escolha “Adicionar à Tela de Início”.';
+ else if(iph)p='No Safari, toque em <b>Compartilhar</b> (o quadrado com uma seta para cima) e escolha “Adicionar à Tela de Início”. Se não achar, toque antes nos três pontinhos.';
+ else p='No Chrome, toque nos <b>três pontos</b> e escolha <b>Instalar app</b> ou “Adicionar à tela inicial”.';
+ $('#insl').innerHTML=`<li>${p}</li><li>Depois abra a coleta pelo ícone, mesmo sem internet.</li>`;$('#ins').hidden=false});
+$('#insx').addEventListener('click',()=>{$('#ins').hidden=true});
+
 /* ---------- início ---------- */
 (async()=>{
  try{DB=await dbOpen();await carregar()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="box"><b>Este navegador não deixa guardar fotos.</b> Abra o link no Chrome (Android) ou no Safari (iPhone), fora do modo privado.</div>')}
- pintaWho();lista();if(!WHO)pedeNome();if(lsGet('col_sync')===null&&META_ALL.length)lsSet('col_sync','1');sync();
+ pintaWho();mostraIb();lista();if(!WHO)pedeNome();if(lsGet('col_sync')===null&&META_ALL.length)lsSet('col_sync','1');sync();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
