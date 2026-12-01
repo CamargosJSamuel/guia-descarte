@@ -231,12 +231,7 @@ footer{padding-bottom:90px}
 .srow .search{flex:1;min-width:0}
 .camb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:56px;padding:0 18px;border:0;border-radius:18px;background:var(--green);color:#fff;font:700 16px var(--fb);cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
 .camb[hidden]{display:none}
-#colq,#prog{padding:6px 0 26px}
-.pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.pst div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}.pst b{display:block;font:700 28px/1.1 var(--fb);color:var(--green)}.pst span{font-size:12px;color:var(--mut);line-height:1.2;display:block;margin-top:2px}
-.pc{border-top:1px solid var(--line);padding:14px 0 6px}.pch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pch strong{font:600 19px var(--fb)}.pch b{color:var(--green);font-size:22px;white-space:nowrap}.pcs{display:block;color:var(--mut);font:500 13px var(--fb);margin:2px 0 10px}
-.pbt{all:unset;cursor:pointer;display:block;width:100%}.pbt .bar{display:flex;height:16px;border-radius:999px;background:var(--line);overflow:hidden;margin:4px 0 6px}.pbt .bar i{display:block;height:100%}.pbt .bar .a{background:var(--green)}.pbt .bar .b{background:var(--green);opacity:.4}.pbt .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}.pbt .lab b{color:var(--ink);font-weight:600}.pbt .tg{color:var(--green);font-weight:600}
-.pd{margin-top:10px}.pd .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin:8px 0}.pd .row .m{grid-column:1/3;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.pd .row .m i{display:block;height:100%;background:var(--green);opacity:.55}.pd h4{margin:12px 0 2px;font:600 14px var(--fb);color:var(--mut)}
-.pc details{margin:8px 0 2px}.pc summary{cursor:pointer;color:var(--green);font:600 14px var(--fb)}.pf{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}.pf span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+#colq{padding:6px 0 26px}
 .colq .qrc{width:170px;flex:none;background:#fff;border-radius:14px;padding:6px}.colq .qrc svg{display:block;width:100%;height:auto}
 .colq h2{font-size:28px;color:var(--green);margin-bottom:6px}.colq p{margin:4px 0}.colq .lk{font-size:14px;color:var(--mut);word-break:break-all}
 .camb:hover{transform:translateY(-1px)}.camb:active{transform:scale(.97)}
@@ -325,7 +320,6 @@ footer{padding-bottom:90px}
   <a class="chl" id="sh" href="#" target="_blank" rel="noopener">Compartilhar o guia</a></div>
 </div>
 <section id="colq" hidden><div class="wrap"><div class="colq"><div class="qrc">%%QRCOL%%</div><div><h2>Coletar fotos de resíduos</h2><p>Para quem vai fotografar os resíduos: aponte a câmera para o QR Code ou abra o link. As fotos ajudam o guia a aprender.</p><p class="lk">camargosjsamuel.github.io/coletar-fotos/</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0"><a class="btn" id="colwa" href="https://wa.me/?text=Link%20para%20coletar%20fotos%20dos%20res%C3%ADduos%3A%20https%3A%2F%2Fcamargosjsamuel.github.io%2Fcoletar-fotos%2F" target="_blank" rel="noopener">Enviar link pelo WhatsApp</a><a class="btn alt" href="https://camargosjsamuel.github.io/coletar-fotos/">Abrir a página</a></p><p style="margin:10px 0 0"><button class="btn" id="envqb" type="button">Mostrar QR para receber as fotos</button></p><p class="lk">Na hora do envio: o funcionário toca em <b>Enviar fotos</b> e lê este QR. O celular dele baixa o ZIP; anexe como Documento no WhatsApp e envie para você.</p></div></div></div></section>
-<section id="prog" hidden><div class="wrap"><div class="colq" style="display:block"><h2>Progresso da coleta</h2><p class="lk" id="progm">Carregando…</p><div id="progl"></div></div></div></section>
 <footer><div class="wrap in"><div class="plate kdp"><img src="%%KDP%%" alt="Keurig Dr Pepper | Coffee Operating Unit"></div><p>Saúde, Meio Ambiente e Segurança · Última revisão: %%REV%%</p></div></footer>
 <div class="qro" id="qro" hidden role="dialog" aria-modal="true" aria-label="QR Code do guia">%%QR%%<p>Aponte a câmera do celular para abrir o guia</p><small>camargosjsamuel.github.io/guia-descarte</small><button class="btn" id="qrx">Fechar</button></div>
 
@@ -501,30 +495,6 @@ async function instalar(){if(dip){dip.prompt();try{await dip.userChoice}catch(e)
  const ov=$('#ov');if(arw){ov.classList.add(arw.cls==='up'?'itop':'ibot');ov.insertAdjacentHTML('beforeend',`<div class="arw ${arw.cls}" id="arw" style="${arw.css}"><svg viewBox="0 0 56 84" aria-hidden="true"><path d="${arw.d}"/></svg></div>`)}
  ov.hidden=false;$('#ovx').addEventListener('click',closeI);$('#ovx').focus()}
 
-const PROG_URL='%%PROGURL%%',PMETA=10;
-/* testes antigos: ignorados enquanto a ultima foto for anterior a este corte; fotos novas passam a contar */
-const IGN=['Samuel','Jhonnathan Rufini'],CORTE=Date.parse('2026-12-01T15:05:00-03:00');
-/* o script grava a hora no fuso de Los Angeles dentro de uma planilha em GMT: devolve a hora real quando o celular ainda nao mandou a hora da ultima foto */
-function corrige(v){if(!v)return 0;try{const g=new Date(v+8*36e5),s=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'shortOffset'}).formatToParts(g).find(x=>x.type==='timeZoneName').value,o=+((s.match(/GMT([+-]\d+)/)||[])[1]||-8);return v-o*36e5}catch(e){return v+8*36e5}}
-function quando(t){if(!t)return'—';const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} dia(s)`}
-async function progresso(){const m=$('#progm'),l=$('#progl');
- if(!PROG_URL.startsWith('https://')){m.textContent='Falta configurar a planilha de progresso.';return}
- try{const j=await (await fetch(PROG_URL)).json();if(!j.ok)throw 0;
-  if(!j.pessoas.length){m.textContent='Ninguém enviou progresso ainda. A contagem aparece quando o celular do coletor tiver internet.';return}
-  const sf=s=>String(s).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60)||'sem-nome';const nomes=ITEMS.map((it,k)=>`${String(k+1).padStart(2,'0')} - ${sf(it.n)}`);
-  const esc=s=>String(s).replace(/[<>&]/g,'');
-  const ps=j.pessoas.map(p=>{const res=Object.assign({},p.res||{});let ult=0,tot=0;for(const k of Object.keys(res)){if(k.startsWith('~ultima|')){ult=Math.max(ult,+k.split('|')[1]||0);delete res[k]}else tot+=res[k]}
-   p={quem:p.quem,total:tot,ultimo:ult||corrige(p.ultimo),res};return IGN.includes(p.quem)&&p.ultimo<CORTE?null:p}).filter(Boolean);
-  const soma={};ps.forEach(p=>nomes.forEach(n=>{soma[n]=(soma[n]||0)+(p.res[n]||0)}));
-  const comFoto=nomes.filter(n=>soma[n]>0).length,completos=nomes.filter(n=>soma[n]>=PMETA).length,total=ps.reduce((a,p)=>a+p.total,0);
-  m.textContent=`Meta: ${PMETA} fotos por resíduo. Toque na barra para ver o que falta.`;
-  const stat=`<div class="pst"><div><b>${total}</b><span>fotos no total</span></div><div><b>${comFoto}/${nomes.length}</b><span>resíduos com foto</span></div><div><b>${completos}</b><span>resíduos na meta</span></div></div>`;
-  l.innerHTML=stat+ps.map(p=>{const cheios=nomes.filter(n=>(p.res[n]||0)>=PMETA).length,andam=nomes.filter(n=>p.res[n]>0&&p.res[n]<PMETA).sort((x,y)=>p.res[y]-p.res[x]),semfoto=nomes.filter(n=>!p.res[n]),pc=v=>(100*v/nomes.length).toFixed(1);
-   const det=(andam.length?`<h4>Em andamento (${andam.length})</h4>`+andam.map(n=>`<div class="row"><span>${esc(n)}</span><b>${p.res[n]}/${PMETA}</b><div class="m"><i style="width:${100*p.res[n]/PMETA}%"></i></div></div>`).join(''):'')+(semfoto.length?`<details><summary>Sem nenhuma foto (${semfoto.length})</summary><div class="pf">${semfoto.map(n=>`<span>${esc(n)}</span>`).join('')}</div></details>`:'');
-   return `<div class="pc"><div class="pch"><strong>${esc(p.quem)}</strong><b>${p.total} fotos</b></div><button type="button" class="pbt" aria-expanded="false"><div class="bar" role="img" aria-label="${cheios} de ${nomes.length} resíduos na meta"><i class="a" style="width:${pc(cheios)}%"></i><i class="b" style="width:${pc(andam.length)}%"></i></div><div class="lab"><span><b>${cheios}</b> de ${nomes.length} na meta · ${andam.length} em andamento</span><span class="tg">ver o que falta ▾</span></div><span class="pcs" style="margin:4px 0 0">última foto ${quando(p.ultimo)}</span></button><div class="pd" hidden>${det}</div></div>`}).join('');
-  if(!l.innerHTML.trim())m.textContent='Ninguém enviou fotos novas ainda. A contagem aparece quando o celular do coletor tiver internet.'}
- catch(e){m.textContent='Não foi possível carregar o progresso agora (precisa de internet).'}}
-document.addEventListener('click',e=>{const b=e.target.closest('.pbt');if(!b)return;const d=b.parentElement.querySelector('.pd');d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden));b.querySelector('.tg').textContent=d.hidden?'ver o que falta ▾':'recolher ▴'});
 $('#envqb').addEventListener('click',()=>{$('#envq').hidden=false});$('#envqx').addEventListener('click',()=>{$('#envq').hidden=true});
 $('#qrb').addEventListener('click',()=>{$('#qro').hidden=false;$('#qrx').focus()});$('#qrx').addEventListener('click',()=>{$('#qro').hidden=true;$('#qrb').focus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#qro').hidden)$('#qrx').click()});
 
@@ -558,7 +528,7 @@ async function identificar(file){lastF=$('#camb');const url=URL.createObjectURL(
   $('#idb').addEventListener('click',()=>{closeI();$('#q').focus()})}}
 /* identificar por foto: em teste, só aparece com ?ia=1 (fica salvo no aparelho; ?ia=0 desliga) */
 const IAON=(()=>{try{const p=new URLSearchParams(location.search).get('ia');if(p==='1')localStorage.setItem('ia','1');else if(p==='0')localStorage.removeItem('ia');return localStorage.getItem('ia')==='1'}catch(e){return new URLSearchParams(location.search).get('ia')==='1'}})();
-if(IAON){$('#colq').hidden=false;$('#prog').hidden=false;progresso();$('#camb').hidden=false;document.querySelector('.lead').textContent='Digite o nome do resíduo ou tire uma foto e veja em qual lixeira ele deve ser descartado.'}
+if(IAON){$('#colq').hidden=false;$('#camb').hidden=false;document.querySelector('.lead').textContent='Digite o nome do resíduo ou tire uma foto e veja em qual lixeira ele deve ser descartado.'}
 $('#camb').addEventListener('click',()=>{$('#camf').value='';$('#camf').click();iaModel().catch(()=>{})});
 $('#camf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)identificar(f)});
 $('#ib').addEventListener('click',instalar);showIb();
