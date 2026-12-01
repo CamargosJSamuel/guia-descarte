@@ -1,0 +1,21 @@
+/* Padrão visual comum do Guia, da Coleta e do Progresso (injetado pelo build.py no fim do <head>). */
+:root{--r-btn:16px;--h-btn:48px}
+.big{--h-btn:56px}
+.plate{background:#FFF8EF;border-radius:14px;padding:6px 10px;display:flex;align-items:center}
+.plate img{display:block;width:auto}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0 6px}
+.hdr .kdp img{height:22px}
+.rev{font:500 14px/1.3 var(--fb);color:var(--mut);text-align:right}
+.rt{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px}
+.rt .rev{flex:0 0 100%}
+.hdr .ib{font:700 15px var(--fb);min-height:44px;display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--green);border:0;border-radius:999px;padding:0 16px;cursor:pointer;flex:0 0 auto}
+.hdr .ib[hidden]{display:none}.hdr .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){.hdr .ib{color:#10261A}}
+.btn{border-radius:var(--r-btn);min-height:var(--h-btn);font-weight:700}
+button.chip{border-radius:999px;min-height:44px}
+.big button.chip{min-height:54px}
+.tab,.tabs button{border-radius:14px}
+.ft{margin-top:36px;padding:22px 0 calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ft .kdp img{height:26px}.ft p{margin:0;color:var(--mut);font-size:14px}
+:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
