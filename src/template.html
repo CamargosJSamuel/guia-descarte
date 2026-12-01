@@ -456,6 +456,14 @@ function view(v,push){v=v==='teste'||v==='aprender'?v:'guia';$('#v-guia').hidden
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v,true)));
 window.addEventListener('hashchange',()=>view(location.hash.slice(1)));
 view(location.hash.slice(1));
+/* botão Voltar do celular fecha cartão/tela aberta em vez de sair do site */
+(()=>{const L=['#ov','#qro','#envq'].map(s=>$(s)),op=()=>L.filter(e=>!e.hidden).length;let depth=0,pop=0;
+ const mo=new MutationObserver(()=>{const n=op();
+  if(n>depth){try{history.pushState({lay:1},'')}catch(e){}}
+  else if(n<depth){if(pop)pop=0;else try{if(history.state&&history.state.lay)history.back()}catch(e){}}
+  depth=n});
+ L.forEach(e=>mo.observe(e,{attributes:true,attributeFilter:['hidden']}));
+ addEventListener('popstate',()=>{if(op()){pop=1;L.forEach(e=>{e.hidden=true});if(typeof rmArw==='function')rmArw();try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}}})})();
 /* compartilhar */
 try{const u=location.origin+location.pathname;$('#sh').href='https://wa.me/?text='+encodeURIComponent('Guia de descarte: '+u)}catch(e){}
 

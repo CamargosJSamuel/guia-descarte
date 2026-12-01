@@ -16,19 +16,21 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px 96px}
 h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
-header{padding:16px 0 6px}
+header{padding:12px 0 2px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.hb{display:flex;gap:8px;flex:none;padding-top:4px}
+.pl{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--green);font:700 16px var(--fb);cursor:pointer}
 .eyebrow{font-family:var(--fd);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);font-size:14px}
-h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
+h1{font-size:clamp(32px,8vw,46px);color:var(--green);margin:2px 0 4px}
 .lead{margin:0 0 10px;color:var(--mut)}
 .who{font-size:15px;color:var(--mut)}.who button{all:unset;color:var(--green);font-weight:700;text-decoration:underline;cursor:pointer}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px;position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0}
 .tabs button{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px var(--fb);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .tabs b{display:inline-block;min-width:24px;padding:0 7px;margin-left:6px;border-radius:999px;background:#ffffff33;font-size:15px}
 .tabs button[aria-selected="false"] b{background:var(--line)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .stat{flex:1;min-width:96px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 12px}
-.stat b{display:block;font:700 28px var(--fd);color:var(--green)}.stat span{font-size:13px;line-height:1.2;display:block;color:var(--mut)}
+.stat b{display:block;font:700 28px var(--fd);color:var(--green)}.stat span{font-size:14px;line-height:1.2;display:block;color:var(--mut)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .search{flex:1;min-width:200px}
 .search input{width:100%;min-height:54px;border-radius:18px;border:2px solid var(--line);padding:0 16px;font:500 18px var(--fb);background:var(--card);color:var(--ink)}
@@ -40,7 +42,7 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
 .card:active{transform:scale(.98)}
 .card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#FFF8EF}
 .card .nm{padding:8px 10px 6px;font:700 19px/1.1 var(--fd)}
-.card .bn{margin:0 10px 8px;padding:3px 10px;border-radius:999px;font:600 13px var(--fb);align-self:flex-start;background:var(--c);color:var(--t);border:1.5px solid #00000022}
+.card .bn{margin:0 10px 8px;padding:3px 10px;border-radius:999px;font:600 14px var(--fb);align-self:flex-start;background:var(--c);color:var(--t);border:1.5px solid #00000022}
 .card .bar{height:8px;background:var(--line)}.card .bar i{display:block;height:100%;background:var(--olive)}
 .card .cnt{position:absolute;top:8px;right:8px;min-width:34px;padding:2px 9px;border-radius:999px;background:var(--green);color:#fff;font:700 16px var(--fb);text-align:center}
 .card.ok .cnt{background:var(--olive)}.card.zero .cnt{background:#fff;color:var(--mut);border:2px solid var(--line)}
@@ -69,24 +71,24 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
 .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
 .box h2{font-size:28px;color:var(--green);margin-bottom:6px}.box p{margin:6px 0}
 .small{font-size:15px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:50;background:#24301E;color:#fff;padding:14px 22px;border-radius:999px;font:700 18px var(--fb);opacity:0;pointer-events:none;transition:.2s}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:50;background:#24301E;color:#fff;padding:14px 22px;border-radius:999px;font:700 18px var(--fb);opacity:0;pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .nmin{width:100%;min-height:58px;border-radius:18px;border:2px solid var(--line);padding:0 16px;font:500 20px var(--fb);background:var(--card);color:var(--ink);margin:10px 0}
 .parts{display:grid;gap:12px;margin:10px 0}
 .lnk{all:unset;display:block;margin:8px 0 0;color:var(--green);font:600 15px var(--fb);text-decoration:underline;cursor:pointer}
+footer{margin:28px 0 0;padding-top:14px;border-top:2px solid var(--line);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+.totop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--green);font:700 22px var(--fb);cursor:pointer;box-shadow:var(--shadow)}.totop[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media (prefers-color-scheme:dark){:root{--bg:#121C16;--card:#1B2921;--ink:#EAF1DF;--mut:#A8B89A;--green:#7FC08F;--olive:#A5C456;--line:#2B3B30}.tabs button[aria-selected="true"],.shot,.btn{color:#10261a}.chip[aria-pressed="true"]{color:#10261a}.card .cnt{color:#10261a}.toast{background:#EAF1DF;color:#10261a}}
 </style>
 </head>
 <body>
 <div class="wrap">
  <header>
-  <div class="eyebrow">Guia de descarte</div>
-  <h1>Coletar fotos</h1>
-  <p class="lead">Escolha o resíduo, tire a foto e pronto. As fotos ajudam o guia a reconhecer cada resíduo.</p>
+  <div class="hd"><div><div class="eyebrow">Guia de descarte</div><h1>Coletar fotos</h1></div>
+   <div class="hb"><a class="pl" href="/guia-descarte/" aria-label="Abrir o guia de descarte">Guia</a><button class="pl" id="zb" type="button" aria-label="Aumentar o tamanho do texto" title="Tamanho do texto">Aa</button></div></div>
   <div class="who">Quem está fotografando: <b id="whon">—</b> <button id="whb" type="button">trocar</button></div>
- <p style="margin:12px 0 0"><button class="btn" id="ib" type="button" hidden>Instalar app</button></p>
- <p class="small" style="margin:12px 0 0;color:var(--mut)">Última revisão: <b>%%REV%%</b></p>
- <p class="small" style="margin:12px 0 0"><a href="/guia-descarte/" style="color:var(--green);font-weight:600">Abrir o guia de descarte</a></p>
  </header>
 <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Fotografar</button><button role="tab" id="t2" aria-selected="false">Enviar<b id="pend">0</b></button></div>
 
@@ -107,7 +109,13 @@ h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
   <div class="box" id="cloud" hidden><h2>Enviar direto</h2><p class="small">Envia as fotos automaticamente para a pasta do projeto. Precisa de internet.</p><div class="acts"><button class="btn" id="cloudb" type="button">Enviar agora</button></div><p id="cloudmsg" class="small"></p></div>
   <div class="box"><h2>Espaço no aparelho</h2><p class="small">Fotos já enviadas continuam guardadas por segurança. Depois de confirmar que o Samuel recebeu, você pode apagar.</p><div class="acts"><button class="btn alt" id="clean" type="button">Apagar fotos já enviadas</button></div></div>
  </main>
+ <footer>
+  <p class="small" style="margin:0">Escolha o resíduo, tire a foto e pronto. As fotos ajudam o guia a reconhecer cada resíduo.</p>
+  <button class="btn" id="ib" type="button" hidden>Instalar app</button>
+  <p class="small" style="margin:0;color:var(--mut)">Última revisão: <b>%%REV%%</b></p>
+ </footer>
 </div>
+<button class="totop" id="totop" type="button" aria-label="Voltar ao topo" hidden>↑</button>
 
 <div class="ov" id="scan" hidden role="dialog" aria-modal="true" aria-label="Ler QR Code"><div class="ovi"><h2>Aponte para o QR do Samuel</h2><video id="scv" playsinline muted style="width:100%;border-radius:18px;background:#000;aspect-ratio:3/4;object-fit:cover"></video><p id="scm" class="small">Abrindo a câmera…</p><div class="acts"><button class="btn alt" id="scx" type="button">Cancelar</button></div></div></div>
 <div class="ov" id="ins" hidden role="dialog" aria-modal="true" aria-label="Instalar o app"><div class="ovi"><h2>Instalar no celular</h2><ol class="small" id="insl" style="padding-left:20px;line-height:1.6"></ol><div class="acts"><button class="btn" id="insx" type="button">Entendi</button></div></div></div>
@@ -361,6 +369,17 @@ if(new URLSearchParams(location.search).has('painel'))location.replace('progress
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
+/* tamanho do texto (mesma preferência do guia), voltar ao topo e botão Voltar do celular */
+(()=>{const ZS=[1,1.15,1.3];let zi=0;try{zi=Math.min(2,Math.max(0,+localStorage.getItem('gd_z')||0))}catch(e){}
+ const zoom=n=>{zi=n;document.querySelectorAll('main,footer,.ovi').forEach(x=>x.style.zoom=ZS[zi]);$('#zb').textContent=['Aa','A+','A++'][zi];try{localStorage.setItem('gd_z',String(zi))}catch(e){}};
+ $('#zb').addEventListener('click',()=>zoom((zi+1)%3));zoom(zi);
+ const tt=$('#totop');addEventListener('scroll',()=>{tt.hidden=scrollY<700},{passive:true});tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+ const L=['#cap','#nw','#ins','#scan'].map(x=>$(x)),op=()=>L.filter(e=>!e.hidden).length;let depth=0,pop=0;
+ new MutationObserver(()=>{const n=op();
+  if(n>depth){try{history.pushState({lay:1},'')}catch(e){}}
+  else if(n<depth){if(pop)pop=0;else try{if(history.state&&history.state.lay)history.back()}catch(e){}}
+  depth=n}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+ addEventListener('popstate',()=>{if(op()){pop=1;if(!$('#scan').hidden)fechaScan();if(!$('#cap').hidden)fechaCap();$('#nw').hidden=true;$('#ins').hidden=true}})})();
 </script>
 </body>
 </html>

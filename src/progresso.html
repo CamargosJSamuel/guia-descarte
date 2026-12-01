@@ -23,13 +23,20 @@ h2{font-size:26px;color:var(--green);margin:30px 0 12px}
 .sub{color:var(--mut);font-size:14px;margin-top:4px}
 .btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;background:var(--green);color:#fff;font:700 15px var(--fb);display:inline-flex;align-items:center;gap:8px}
 :root .btn{color:#fff}@media (prefers-color-scheme:dark){.btn{color:#10261A}}
-.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.sn a:focus-visible,.sn button:focus-visible,.totop:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+html{scroll-behavior:smooth}
+.sn{position:sticky;top:0;z-index:10;display:flex;gap:6px;align-items:center;overflow-x:auto;background:var(--bg);padding:8px 0;margin:4px 0 0;border-bottom:1px solid var(--line);scrollbar-width:none}.sn::-webkit-scrollbar{display:none}
+.sn a,.sn button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;font:600 15px var(--fb);color:var(--mut);white-space:nowrap}
+.sn a:hover,.sn button:hover{background:var(--line)}.sn .sp{flex:1}.sn .ex{border:1px solid var(--line);color:var(--green)}
+h2[id]{scroll-margin-top:64px}
+.totop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--green);font:700 22px var(--fb);cursor:pointer;box-shadow:var(--shadow)}.totop[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
 .kpi b{display:block;font:700 36px/1.05 var(--fd);color:var(--green)}.kpi span{color:var(--mut);font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .bar{display:flex;height:16px;border-radius:999px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%}.bar .a{background:var(--green)}.bar .b{background:var(--green);opacity:.4}
-.leg{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
 .pc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pc strong{font:600 20px var(--fb)}.pc .hd b{color:var(--green);font-size:24px;white-space:nowrap}
 .pc .bar{margin:10px 0 8px}.pc .meta{color:var(--mut);font-size:14px}.pc .meta b{color:var(--ink);font-weight:600}
@@ -40,46 +47,48 @@ h2{font-size:26px;color:var(--green);margin:30px 0 12px}
 @media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#10261A}}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:var(--card);font:600 13px var(--fb);color:var(--mut);cursor:default}tr:last-child td{border-bottom:0}
+th{position:sticky;top:0;background:var(--card);font:600 14px var(--fb);color:var(--mut);cursor:default}tr:last-child td{border-bottom:0}
 td.n{text-align:right;font-variant-numeric:tabular-nums}td.r{white-space:normal;min-width:200px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0;border:1px solid #0003}
 .num{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
-.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid var(--line)}.chip.ok{background:var(--green);color:#fff;border-color:var(--green)}.chip.an{color:var(--warn);border-color:var(--warn)}.chip.zz{color:var(--mut)}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;border:1px solid var(--line)}.chip.ok{background:var(--green);color:#fff;border-color:var(--green)}.chip.an{color:var(--warn);border-color:var(--warn)}.chip.zz{color:var(--mut)}
 @media (prefers-color-scheme:dark){.chip.ok{color:#10261A}}
 .mini{display:inline-block;width:60px;height:6px;border-radius:6px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}.mini i{display:block;height:100%;background:var(--green)}
 .msg{color:var(--mut);padding:18px;text-align:center}
 .novos{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
-.card h3{font:700 20px var(--fd);color:var(--green);margin:0 0 4px;letter-spacing:.2px}.card .cap{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card h3{font:700 20px var(--fd);color:var(--green);margin:0 0 4px;letter-spacing:.2px}.card .cap{color:var(--mut);font-size:14px;margin-bottom:12px}
 .donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut svg{width:170px;height:170px;flex:none}
 .dl{display:grid;gap:8px;font-size:14px}.dl div{display:flex;align-items:center;gap:8px}.dl i{width:12px;height:12px;border-radius:4px;flex:none}.dl b{font-size:18px;margin-left:auto;padding-left:12px}
 .hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:4px 10px;align-items:center;font-size:14px}.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.hb .t{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.hb .t i{display:block;height:100%;border-radius:999px;min-width:2px}.hb .v{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
 .hb .l .dot{margin-right:6px}
-footer{color:var(--mut);font-size:13px;margin-top:36px}
+footer{color:var(--mut);font-size:14px;margin-top:36px}
 </style>
 </head>
 <body>
 <div class="wrap">
  <div class="top"><div><div class="eyebrow">Guia de descarte</div><h1>Progresso da coleta</h1><div class="sub" id="upd">Carregando…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ib" type="button" hidden>⬇ Instalar app</button><button class="btn" id="rf" type="button">↻ Atualizar</button></div></div>
+ <nav class="sn" aria-label="Seções"><a href="#">Resumo</a><a href="#meta">Meta</a><a href="#visao">Visão geral</a><a href="#colet">Coletores</a><a href="#res">Resíduos</a><span class="sp"></span><a class="ex" href="/coletar-fotos/">Coleta</a><a class="ex" href="/guia-descarte/">Guia</a><button type="button" id="zb" aria-label="Aumentar o tamanho do texto" title="Tamanho do texto">Aa</button></nav>
  <p class="sub" id="msg" role="status"></p>
  <div id="app" hidden>
   <div class="kpis" id="kpis"></div>
-  <h2>Meta geral</h2>
+  <h2 id="meta">Meta geral</h2>
   <div class="card"><div class="bar" id="gbar" role="img"></div><div class="leg"><span><i style="background:var(--green)"></i>na meta (10 ou mais fotos, somando todos)</span><span><i style="background:var(--green);opacity:.4"></i>em andamento</span><span><i style="background:var(--line)"></i>sem foto</span></div></div>
-  <h2>Visão geral</h2>
+  <h2 id="visao">Visão geral</h2>
   <div class="grid2">
    <div class="card"><h3>Situação dos resíduos</h3><div class="cap">Dos 76 resíduos do guia</div><div class="donut"><svg id="dn" viewBox="0 0 120 120" role="img"></svg><div class="dl" id="dnl"></div></div></div>
    <div class="card"><h3>Fotos por coletor</h3><div class="cap">Total de fotos tiradas</div><div class="hb" id="hpp"></div></div>
    <div class="card"><h3>Avanço por lixeira</h3><div class="cap">Fotos até a meta de cada lixeira (10 por resíduo)</div><div class="hb" id="hbin"></div></div>
    <div class="card"><h3>Resíduos mais fotografados</h3><div class="cap">Top 8, barra cheia = meta de 10</div><div class="hb" id="htop"></div></div>
   </div>
-  <h2>Coletores</h2>
+  <h2 id="colet">Coletores</h2>
   <div class="people" id="people"></div>
-  <h2>Por resíduo</h2>
+  <h2 id="res">Por resíduo</h2>
   <div class="tools"><input id="q" type="search" placeholder="Buscar resíduo" aria-label="Buscar resíduo"><div class="seg" role="group" aria-label="Filtro"><button type="button" data-f="all" aria-pressed="true">Todos</button><button type="button" data-f="falta" aria-pressed="false">Faltam</button><button type="button" data-f="meta" aria-pressed="false">Na meta</button></div></div>
   <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
   <div id="novosw" hidden><h2>Resíduos novos sugeridos</h2><div class="novos" id="novos"></div></div>
  </div>
+ <button class="totop" id="totop" type="button" aria-label="Voltar ao topo" hidden>↑</button>
  <footer>Última revisão: %%REV%% · Meta: 10 fotos por resíduo, somando todos os coletores. Só nomes e contagens são enviados pelos celulares; as fotos ficam com cada coletor até o envio.</footer>
 </div>
 <script>
@@ -152,6 +161,11 @@ $('#ib').addEventListener('click',async()=>{
  $('#msg').textContent=ios?'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Se não abrir a janela de instalação: menu do navegador (três pontos) > "Instalar app" ou "Adicionar à tela inicial".'});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 carrega();
+/* tamanho do texto (mesma preferência do guia) e voltar ao topo */
+(()=>{const ZS=[1,1.15,1.3];let zi=0;try{zi=Math.min(2,Math.max(0,+localStorage.getItem('gd_z')||0))}catch(e){}
+ const zoom=n=>{zi=n;document.querySelectorAll('.top,#app,footer').forEach(x=>x.style.zoom=ZS[zi]);$('#zb').textContent=['Aa','A+','A++'][zi];try{localStorage.setItem('gd_z',String(zi))}catch(e){}};
+ $('#zb').addEventListener('click',()=>zoom((zi+1)%3));zoom(zi);
+ const tt=$('#totop');addEventListener('scroll',()=>{tt.hidden=scrollY<700},{passive:true});tt.addEventListener('click',()=>scrollTo({top:0}))})();
 </script>
 </body>
 </html>
