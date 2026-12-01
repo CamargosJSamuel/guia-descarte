@@ -14,6 +14,7 @@ Opcoes:
     --max N            maximo de imagens por pasta, contando as que ja existem (padrao 24)
     --so-prioridade    so as pastas marcadas (PRIORIDADE)
     --sem-google       usa so o Bing (padrao: Bing + Google)
+    --maos             busca so fotos com o residuo na mao/bancada (use com --max maior, ex.: --max 100)
     --so NUM [NUM ...] so estes numeros de pasta (ex.: --so 14 40 77)
 
 Pode parar (Ctrl+C) e rodar de novo: continua de onde parou, sem repetir imagens.
@@ -622,6 +623,7 @@ EXTRA = {
 ]
 }
 # Cenas do dia a dia (menos foto de catalogo)
+MAOS = ["{n} segurando na mão", "mão segurando {n}", "pessoa segurando {n}", "{n} sobre a bancada"]
 CENAS = ["{n} jogado no lixo", "{n} usado em cima da mesa", "{n} descartado na lixeira"]
 
 EXT = ('.jpg', '.jpeg', '.png', '.webp', '.jfif')
@@ -727,6 +729,7 @@ def main():
     ap.add_argument('--pasta', default=str(Path(__file__).resolve().parent / 'Guia Descarte - fotos para treino'))
     ap.add_argument('--max', type=int, default=80)
     ap.add_argument('--so-prioridade', action='store_true')
+    ap.add_argument('--maos', action='store_true', help='busca so fotos com o residuo na mao ou em bancada')
     ap.add_argument('--sem-google', action='store_true', help='usa so o Bing')
     ap.add_argument('--so', type=int, nargs='+')
     a = ap.parse_args()
@@ -738,6 +741,8 @@ def main():
     total, zeros, baixou_algo = 0, 0, False
     for i, (num, nome, prio, termos) in enumerate(sel, 1):
         termos = list(termos) + EXTRA.get(num, []) + [c.format(n=nome.lower()) for c in CENAS]
+        if a.maos:
+            termos = [m.format(n=nome.lower()) for m in MAOS]
         pasta = achar_pasta(raiz, num, nome, prio)
         hs = hashes_existentes(pasta)
         falta = a.max - len(hs)
