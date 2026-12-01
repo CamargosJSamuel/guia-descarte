@@ -319,11 +319,12 @@ footer{padding-bottom:90px}
   <a class="btn alt" id="chw" href="https://wa.me/qr/SA2UZZCNP2L4F1" target="_blank" rel="noopener">Falar pelo WhatsApp</a>
   <a class="chl" id="sh" href="#" target="_blank" rel="noopener">Compartilhar o guia</a></div>
 </div>
-<section id="colq" hidden><div class="wrap"><div class="colq"><div class="qrc">%%QRCOL%%</div><div><h2>Coletar fotos de resíduos</h2><p>Para quem vai fotografar os resíduos: aponte a câmera para o QR Code ou abra o link. As fotos ajudam o guia a aprender.</p><p class="lk">camargosjsamuel.github.io/guia-descarte/coletar.html</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0"><a class="btn" id="colwa" href="https://wa.me/?text=Link%20para%20coletar%20fotos%20dos%20res%C3%ADduos%3A%20https%3A%2F%2Fcamargosjsamuel.github.io%2Fguia-descarte%2Fcoletar.html" target="_blank" rel="noopener">Enviar link pelo WhatsApp</a><a class="btn alt" href="coletar.html">Abrir a página</a></p></div></div></div></section>
+<section id="colq" hidden><div class="wrap"><div class="colq"><div class="qrc">%%QRCOL%%</div><div><h2>Coletar fotos de resíduos</h2><p>Para quem vai fotografar os resíduos: aponte a câmera para o QR Code ou abra o link. As fotos ajudam o guia a aprender.</p><p class="lk">camargosjsamuel.github.io/guia-descarte/coletar.html</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0"><a class="btn" id="colwa" href="https://wa.me/?text=Link%20para%20coletar%20fotos%20dos%20res%C3%ADduos%3A%20https%3A%2F%2Fcamargosjsamuel.github.io%2Fguia-descarte%2Fcoletar.html" target="_blank" rel="noopener">Enviar link pelo WhatsApp</a><a class="btn alt" href="coletar.html">Abrir a página</a></p><p style="margin:10px 0 0"><button class="btn" id="envqb" type="button">Mostrar QR para receber as fotos</button></p><p class="lk">Na hora do envio: o funcionário toca em <b>Enviar fotos</b> e lê este QR. O celular dele baixa o ZIP; anexe como Documento no WhatsApp e envie para você.</p></div></div></div></section>
 <footer><div class="wrap in"><div class="plate kdp"><img src="%%KDP%%" alt="Keurig Dr Pepper | Coffee Operating Unit"></div><p>Saúde, Meio Ambiente e Segurança · Última revisão: %%REV%%</p></div></footer>
 <div class="qro" id="qro" hidden role="dialog" aria-modal="true" aria-label="QR Code do guia">%%QR%%<p>Aponte a câmera do celular para abrir o guia</p><small>camargosjsamuel.github.io/guia-descarte</small><button class="btn" id="qrx">Fechar</button></div>
 
 <button class="totop" id="totop" aria-label="Voltar ao topo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
+<div class="qro" id="envq" hidden role="dialog" aria-modal="true" aria-label="QR para receber fotos">%%QRENV%%<p>Peça para o funcionário tocar em “Enviar fotos” e apontar para este QR</p><button class="btn" id="envqx">Fechar</button></div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="sheet" id="sheet"></div></div>
 <script>
 const ITEMS=/*ITEMS*/,BINS=/*BINS*/,IMGS=/*IMGS*/;
@@ -493,6 +494,7 @@ async function instalar(){if(dip){dip.prompt();try{await dip.userChoice}catch(e)
  sh.innerHTML=`<h2 id="ovt" style="margin:0 0 10px">Instalar o guia no celular</h2><ol class="how"><li>${passo}</li><li>Depois abra o guia pelo ícone, mesmo sem internet.</li></ol><div class="acts"><button class="btn" id="ovx">Entendi</button></div>`;
  const ov=$('#ov');if(arw){ov.classList.add(arw.cls==='up'?'itop':'ibot');ov.insertAdjacentHTML('beforeend',`<div class="arw ${arw.cls}" id="arw" style="${arw.css}"><svg viewBox="0 0 56 84" aria-hidden="true"><path d="${arw.d}"/></svg></div>`)}
  ov.hidden=false;$('#ovx').addEventListener('click',closeI);$('#ovx').focus()}
+$('#envqb').addEventListener('click',()=>{$('#envq').hidden=false});$('#envqx').addEventListener('click',()=>{$('#envq').hidden=true});
 $('#qrb').addEventListener('click',()=>{$('#qro').hidden=false;$('#qrx').focus()});$('#qrx').addEventListener('click',()=>{$('#qro').hidden=true;$('#qrb').focus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#qro').hidden)$('#qrx').click()});
 
 /* identificar por foto: modelo treinado com as fotos do guia, roda no próprio aparelho (nenhuma foto é enviada) */
