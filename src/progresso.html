@@ -49,6 +49,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}td.r{white-space:normal;
 .mini{display:inline-block;width:60px;height:6px;border-radius:6px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}.mini i{display:block;height:100%;background:var(--green)}
 .msg{color:var(--mut);padding:18px;text-align:center}
 .novos{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.card h3{font:700 20px var(--fd);color:var(--green);margin:0 0 4px;letter-spacing:.2px}.card .cap{color:var(--mut);font-size:13px;margin-bottom:12px}
+.donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut svg{width:170px;height:170px;flex:none}
+.dl{display:grid;gap:8px;font-size:14px}.dl div{display:flex;align-items:center;gap:8px}.dl i{width:12px;height:12px;border-radius:4px;flex:none}.dl b{font-size:18px;margin-left:auto;padding-left:12px}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:4px 10px;align-items:center;font-size:14px}.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .t{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.hb .t i{display:block;height:100%;border-radius:999px;min-width:2px}.hb .v{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.hb .l .dot{margin-right:6px}
 footer{color:var(--mut);font-size:13px;margin-top:36px}
 </style>
 </head>
@@ -60,6 +66,13 @@ footer{color:var(--mut);font-size:13px;margin-top:36px}
   <div class="kpis" id="kpis"></div>
   <h2>Meta geral</h2>
   <div class="card"><div class="bar" id="gbar" role="img"></div><div class="leg"><span><i style="background:var(--green)"></i>na meta (10 ou mais fotos, somando todos)</span><span><i style="background:var(--green);opacity:.4"></i>em andamento</span><span><i style="background:var(--line)"></i>sem foto</span></div></div>
+  <h2>Visão geral</h2>
+  <div class="grid2">
+   <div class="card"><h3>Situação dos resíduos</h3><div class="cap">Dos 76 resíduos do guia</div><div class="donut"><svg id="dn" viewBox="0 0 120 120" role="img"></svg><div class="dl" id="dnl"></div></div></div>
+   <div class="card"><h3>Fotos por coletor</h3><div class="cap">Total de fotos tiradas</div><div class="hb" id="hpp"></div></div>
+   <div class="card"><h3>Avanço por lixeira</h3><div class="cap">Fotos até a meta de cada lixeira (10 por resíduo)</div><div class="hb" id="hbin"></div></div>
+   <div class="card"><h3>Resíduos mais fotografados</h3><div class="cap">Top 8, barra cheia = meta de 10</div><div class="hb" id="htop"></div></div>
+  </div>
   <h2>Coletores</h2>
   <div class="people" id="people"></div>
   <h2>Por resíduo</h2>
@@ -104,6 +117,18 @@ function pinta(){
  $('#th').innerHTML=`<tr><th>Resíduo</th>${ps.map(p=>`<th class="n">${esc(p.quem.split(' ')[0])}</th>`).join('')}<th class="n">Total</th><th>Situação</th></tr>`;
  tabela(soma);
  const nk=Object.keys(novos);$('#novosw').hidden=!nk.length;$('#novos').innerHTML=nk.map(k=>`<span class="chip">${esc(k.replace(/^NOVO - /,''))} · ${novos[k]}</span>`).join('');
+
+ const sit=[[naMeta,'Na meta (10+ fotos)','var(--green)'],[andam,'Em andamento','#9BB86A'],[NOMES.length-comFoto,'Sem foto','var(--line)']];
+ let ac=0;const R=44,C=2*Math.PI*R;
+ $('#dn').innerHTML=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="16"/>`+sit.map(([v,,c])=>{const L=C*v/NOMES.length,o=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-ac}" transform="rotate(-90 60 60)"/>`;ac+=L;return v?o:''}).join('')+`<text x="60" y="58" text-anchor="middle" font-family="var(--fd)" font-weight="700" font-size="26" fill="var(--green)">${Math.round(100*naMeta/NOMES.length)}%</text><text x="60" y="73" text-anchor="middle" font-size="9" fill="var(--mut)">na meta</text>`;
+ $('#dn').setAttribute('aria-label',`${naMeta} na meta, ${andam} em andamento, ${NOMES.length-comFoto} sem foto`);
+ $('#dnl').innerHTML=sit.map(([v,t,c])=>`<div><i style="background:${c}"></i>${t}<b>${v}</b></div>`).join('');
+ const bar=(l,v,max,c,txt)=>`<span class="l">${l}</span><span class="t"><i style="width:${Math.min(100,100*v/max)}%;background:${c}"></i></span><span class="v">${txt}</span>`;
+ const mx=Math.max(...ps.map(p=>p.total),1);
+ $('#hpp').innerHTML=ps.slice().sort((a,b)=>b.total-a.total).map(p=>bar(esc(p.quem),p.total,mx,'var(--green)',p.total+' fotos')).join('');
+ const bins={};NOMES.forEach((n,k)=>{const b=ITEMS[k].b,o=bins[b]||(bins[b]={n:0,f:0});o.n++;o.f+=Math.min(soma[n],META)});
+ $('#hbin').innerHTML=Object.keys(bins).map(b=>({b,...bins[b]})).sort((x,y)=>y.f/(y.n*META)-x.f/(x.n*META)||y.n-x.n).map(o=>bar(`<span class="dot" style="background:${BINS[o.b].c}"></span>${esc(BINS[o.b].n)}`,o.f,o.n*META,BINS[o.b].c,`${o.f}/${o.n*META}`)).join('');
+ $('#htop').innerHTML=NOMES.map((n,k)=>({k,v:soma[n]})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>bar(esc(ITEMS[x.k].n),x.v,META,BINS[ITEMS[x.k].b].c,x.v)).join('')||'<span class="v">Sem fotos ainda</span>';
  window._soma=soma}
 function tabela(soma){
  const q=$('#q').value.trim().toLowerCase(),ps=D;
