@@ -261,7 +261,7 @@ $('#prep').addEventListener('click',async()=>{
  if(!pend.length){$('#prepmsg').textContent='Não há fotos novas para enviar.';$('#parts').innerHTML='';return}
  $('#prep').disabled=true;PARTES=[];$('#parts').innerHTML='';
  try{
-  if(ZIPOK()){
+  if(false){/* ZIP desativado: Chrome no Android recusa compartilhar .zip */
    const n=Math.ceil(pend.length/POR_PARTE);
    for(let p=0;p<n;p++){
     $('#prepmsg').textContent=`Preparando arquivo ${p+1} de ${n}…`;
@@ -288,7 +288,7 @@ $('#parts').addEventListener('click',async e=>{const b=e.target.closest('button'
  if(b.dataset.a==='share'){
   const dados=x.tipo==='zip'?{files:[new File([x.blob],x.nome,{type:'application/zip'})],title:'Fotos de resíduos',text:'Fotos para o guia de descarte ('+(WHO||'')+')'}:{files:x.files,title:x.texto,text:x.texto};
   if(navigator.canShare&&navigator.canShare(dados)){
-   try{await navigator.share(dados);await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Avise o Samuel.')}
+   try{await navigator.share(dados);await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar ('+(err&&err.name||'erro')+'). Avise o Samuel.')}
    return}
   toast('Este aparelho não permite compartilhar direto. Avise o Samuel.');return}
  if(x.tipo!=='zip')return;
