@@ -316,7 +316,7 @@ $('#cloudb').addEventListener('click',async()=>{
  $('#cloudmsg').textContent=`Pronto: ${ok} foto(s) enviadas ✓`;$('#cloudb').disabled=false});
 
 /* ---------- progresso (só contagens vão para a planilha do Samuel) ---------- */
-const PROG_URL='';
+const PROG_URL='https://script.google.com/macros/s/AKfycbzAiiZc-xs-BlnDgcE5mNEUqwNyTHmOueE55bsc-IrSmEIp04mF_Gd0g72PRGnIJeiK/exec';
 function apagadas(){try{return JSON.parse(lsGet('col_apag')||'{}')}catch(e){return {}}}
 function aparelho(){let a=lsGet('col_dev');if(!a){a=Date.now().toString(36)+Math.random().toString(36).slice(2,8);lsSet('col_dev',a)}return a}
 function contagem(){const c=JSON.parse(JSON.stringify(apagadas()));for(const r of META_ALL){const w=r.who||'';(c[w]=c[w]||{});const k=nomePasta(r);c[w][k]=(c[w][k]||0)+1}return c}
