@@ -38,12 +38,15 @@ from zoneinfo import ZoneInfo
 REV=datetime.now(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y às %H:%M')
 html=html.replace('/*SIN*/',json.dumps(SINONIMOS,ensure_ascii=False)).replace('/*DEST*/',json.dumps(DESTINOS,ensure_ascii=False)).replace('/*ERC*/',json.dumps(ERROS_COMUNS,ensure_ascii=False)).replace('/*CONF*/',json.dumps(CONFUSAO,ensure_ascii=False)).replace('/*ERRB*/',json.dumps(ERRO_BIN,ensure_ascii=False)).replace('/*ERRI*/',json.dumps(ERRO_ITEM,ensure_ascii=False)).replace('/*ITEMS*/',json.dumps(items,ensure_ascii=False)).replace('/*BINS*/',json.dumps({k:dict(n=v[0],c=v[1],t=v[2]) for k,v in B.items()},ensure_ascii=False)).replace('/*IMGS*/',json.dumps(imgs)).replace('%%KDP%%',kdp).replace('%%REV%%',REV).replace('%%QR%%',open('src/qr.svg',encoding='utf-8').read())
 open('docs/index.html','w',encoding='utf-8').write(html); print(len(html)/1e6,'MB')
+# página de coleta de fotos (link separado: coletar.html), usa os mesmos resíduos e fotos de referência
+col=open('src/coletar.html',encoding='utf-8').read().replace('/*ITEMS*/',json.dumps(items,ensure_ascii=False)).replace('/*BINS*/',json.dumps({k:dict(n=v[0],c=v[1],t=v[2]) for k,v in B.items()},ensure_ascii=False)).replace('/*IMGS*/',json.dumps(imgs))
+open('docs/coletar.html','w',encoding='utf-8').write(col); print('coletar',len(col)/1e6,'MB')
 
 # arquivos estáticos (ícones, manifesto) e service worker com versão do conteúdo
 for f in glob.glob('src/static/*'): shutil.copy(f,'docs/')
 # identificador por foto (modelo treinado em ia_treino/ + TensorFlow.js)
 os.makedirs('docs/ia',exist_ok=True); IA=sorted(glob.glob('src/ia/*'))
-h=hashlib.sha1(html.encode('utf-8'))
+h=hashlib.sha1(html.encode('utf-8')); h.update(col.encode('utf-8'))
 for f in IA: shutil.copy(f,'docs/ia/'); h.update(open(f,'rb').read())
 v=h.hexdigest()[:10]
 ia_list=json.dumps(['ia/'+os.path.basename(f) for f in IA])
