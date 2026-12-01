@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Coletar fotos | Guia de Descarte</title>
+<link rel="manifest" href="coletar.webmanifest"><meta name="theme-color" content="#2F6E43"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coletar">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página de coleta de fotos para treinar o identificador. Fotos ficam no aparelho até serem enviadas. */
+:root{--bg:#FFF8EF;--card:#FFFFFF;--ink:#24301E;--mut:#5C6B52;--green:#2F6E43;--olive:#7A992E;--line:#E3EBC9;--bad:#B3402A;--shadow:0 1px 2px rgba(36,48,30,.06),0 8px 24px rgba(36,48,30,.06);
+--fd:"Barlow Condensed","Liberation Sans Narrow",Arial Narrow,sans-serif;--fb:"Barlow",system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 96px}
+h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
+header{padding:16px 0 6px}
+.eyebrow{font-family:var(--fd);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);font-size:14px}
+h1{font-size:clamp(36px,9vw,56px);color:var(--green);margin:4px 0 4px}
+.lead{margin:0 0 10px;color:var(--mut)}
+.who{font-size:15px;color:var(--mut)}.who button{all:unset;color:var(--green);font-weight:700;text-decoration:underline;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tabs button{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px var(--fb);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tabs b{display:inline-block;min-width:24px;padding:0 7px;margin-left:6px;border-radius:999px;background:#ffffff33;font-size:15px}
+.tabs button[aria-selected="false"] b{background:var(--line)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.stat{flex:1;min-width:96px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 12px}
+.stat b{display:block;font:700 28px var(--fd);color:var(--green)}.stat span{font-size:13px;line-height:1.2;display:block;color:var(--mut)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.search{flex:1;min-width:200px}
+.search input{width:100%;min-height:54px;border-radius:18px;border:2px solid var(--line);padding:0 16px;font:500 18px var(--fb);background:var(--card);color:var(--ink)}
+.chip{min-height:54px;padding:0 16px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 16px var(--fb);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:#fff}
+.newb{width:100%;min-height:62px;margin:0 0 12px;border-radius:18px;border:2px dashed var(--green);background:transparent;color:var(--green);font:700 19px var(--fb);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);cursor:pointer;overflow:hidden;font:inherit;box-shadow:var(--shadow)}
+.card:active{transform:scale(.98)}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#FFF8EF}
+.card .nm{padding:8px 10px 6px;font:700 19px/1.1 var(--fd)}
+.card .bn{margin:0 10px 8px;padding:3px 10px;border-radius:999px;font:600 13px var(--fb);align-self:flex-start;background:var(--c);color:var(--t);border:1.5px solid #00000022}
+.card .bar{height:8px;background:var(--line)}.card .bar i{display:block;height:100%;background:var(--olive)}
+.card .cnt{position:absolute;top:8px;right:8px;min-width:34px;padding:2px 9px;border-radius:999px;background:var(--green);color:#fff;font:700 16px var(--fb);text-align:center}
+.card.ok .cnt{background:var(--olive)}.card.zero .cnt{background:#fff;color:var(--mut);border:2px solid var(--line)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:24px}
+/* tela de captura */
+.ov{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:14px 16px 28px}
+.ov[hidden]{display:none}
+.ovi{max-width:560px;margin:0 auto}
+.back{all:unset;display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:var(--green);font:700 18px var(--fb);cursor:pointer}
+.ref{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.ref img{width:96px;height:96px;border-radius:16px;object-fit:cover;background:#FFF8EF;border:2px solid var(--line);flex:none}
+.ref h2{font-size:clamp(30px,8vw,42px)}
+.pill{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--c);color:var(--t);font:600 14px var(--fb);border:1.5px solid #00000022}
+.shot{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:96px;border:0;border-radius:26px;background:var(--green);color:#fff;font:700 26px var(--fb);cursor:pointer;box-shadow:var(--shadow)}
+.shot:active{transform:scale(.98)}.shot svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prog{margin:12px 0;font-weight:600}.prog .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.prog .bar i{display:block;height:100%;background:var(--olive);transition:width .25s}
+.tips{margin:12px 0;padding:12px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:16px}
+.tips b{color:var(--green)}.tips ul{margin:6px 0 0;padding-left:20px}
+.th{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.th figure{position:relative;margin:0}.th img{display:block;width:76px;height:76px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+.th button{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:var(--bad);color:#fff;font:700 16px var(--fb);cursor:pointer;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border-radius:18px;border:0;background:var(--green);color:#fff;font:700 18px var(--fb);cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--green);border:2px solid var(--green)}
+.btn.bad{background:var(--bad)}.btn[disabled]{opacity:.5}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
+.box h2{font-size:28px;color:var(--green);margin-bottom:6px}.box p{margin:6px 0}
+.small{font-size:15px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:50;background:#24301E;color:#fff;padding:14px 22px;border-radius:999px;font:700 18px var(--fb);opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.nmin{width:100%;min-height:58px;border-radius:18px;border:2px solid var(--line);padding:0 16px;font:500 20px var(--fb);background:var(--card);color:var(--ink);margin:10px 0}
+.parts{display:grid;gap:10px;margin:10px 0}
+@media (prefers-color-scheme:dark){:root{--bg:#121C16;--card:#1B2921;--ink:#EAF1DF;--mut:#A8B89A;--green:#7FC08F;--olive:#A5C456;--line:#2B3B30}.tabs button[aria-selected="true"],.shot,.btn{color:#10261a}.chip[aria-pressed="true"]{color:#10261a}.card .cnt{color:#10261a}.toast{background:#EAF1DF;color:#10261a}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="eyebrow">Guia de descarte</div>
+  <h1>Coletar fotos</h1>
+  <p class="lead">Escolha o resíduo, tire a foto e pronto. As fotos ajudam o guia a reconhecer cada resíduo.</p>
+  <div class="who">Quem está fotografando: <b id="whon">—</b> <button id="whb" type="button">trocar</button></div>
+ </header>
+ <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Fotografar</button><button role="tab" id="t2" aria-selected="false">Enviar<b id="pend">0</b></button></div>
+
+ <main id="v1">
+  <div class="stats"><div class="stat"><b id="sTot">0</b><span>fotos neste aparelho</span></div><div class="stat"><b id="sRes">0</b><span>resíduos com foto</span></div><div class="stat"><b id="sMeta">0</b><span>resíduos na meta</span></div></div>
+  <button class="newb" id="newb" type="button">+ Resíduo que não está na lista</button>
+  <div class="tools"><label class="search"><input id="q" type="search" placeholder="Buscar resíduo" autocomplete="off" aria-label="Buscar resíduo"></label><button class="chip" id="falta" aria-pressed="false" type="button">Só os que faltam</button></div>
+  <div class="grid" id="grid"></div>
+ </main>
+
+ <main id="v2" hidden>
+  <div class="box"><h2>Enviar as fotos</h2>
+   <p><b id="pend2">0</b> foto(s) ainda não enviada(s).</p>
+   <p class="small">Passo 1: toque em <b>Preparar</b>. Passo 2: toque em cada arquivo para enviar (Teams, WhatsApp ou e-mail) para o Samuel.</p>
+   <div class="acts"><button class="btn" id="prep" type="button">Preparar fotos para enviar</button></div>
+   <p id="prepmsg" class="small"></p><div class="parts" id="parts"></div>
+  </div>
+  <div class="box" id="cloud" hidden><h2>Enviar direto</h2><p class="small">Envia as fotos automaticamente para a pasta do projeto. Precisa de internet.</p><div class="acts"><button class="btn" id="cloudb" type="button">Enviar agora</button></div><p id="cloudmsg" class="small"></p></div>
+  <div class="box"><h2>Espaço no aparelho</h2><p class="small">Fotos já enviadas continuam guardadas por segurança. Depois de confirmar que o Samuel recebeu, você pode apagar.</p><div class="acts"><button class="btn alt" id="clean" type="button">Apagar fotos já enviadas</button></div></div>
+ </main>
+</div>
+
+<div class="ov" id="cap" hidden role="dialog" aria-modal="true" aria-label="Tirar fotos">
+ <div class="ovi">
+  <button class="back" id="capx" type="button">← Voltar à lista</button>
+  <div class="ref"><img id="capi" alt=""><div><h2 id="capn"></h2><span class="pill" id="capb"></span></div></div>
+  <label class="shot" for="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span id="shotl">Tirar foto</span></label>
+  <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+  <div class="prog"><span id="capc"></span><div class="bar"><i id="capp" style="width:0"></i></div></div>
+  <div class="th" id="capt"></div>
+  <div class="tips"><b>Para a foto ajudar:</b><ul><li>Um resíduo por foto, bem à vista.</li><li>Mude o ângulo, o fundo e a luz a cada foto.</li><li>Pode estar usado ou sujo, como aparece no dia a dia.</li><li>Não fotografe pessoas.</li></ul></div>
+  <div class="acts"><button class="btn alt" id="capok" type="button">Terminei este resíduo</button></div>
+ </div>
+</div>
+
+<div class="ov" id="nw" hidden role="dialog" aria-modal="true" aria-label="Resíduo novo">
+ <div class="ovi"><button class="back" id="nwx" type="button">← Voltar</button>
+  <h2 style="font-size:36px;color:var(--green)">Resíduo novo</h2>
+  <p class="lead">Qual é o nome dele? Escreva do jeito que as pessoas falam.</p>
+  <input class="nmin" id="nwn" type="text" maxlength="60" placeholder="Ex.: marmita de papel" autocomplete="off">
+  <div class="acts"><button class="btn" id="nwgo" type="button">Continuar e tirar foto</button></div>
+ </div>
+</div>
+
+<div class="ov" id="wh" hidden role="dialog" aria-modal="true" aria-label="Seu nome">
+ <div class="ovi"><h2 style="font-size:36px;color:var(--green);margin-top:30px">Qual é o seu nome?</h2>
+  <p class="lead">Só para saber quem tirou cada foto.</p>
+  <input class="nmin" id="whn" type="text" maxlength="40" placeholder="Seu primeiro nome" autocomplete="given-name">
+  <div class="acts"><button class="btn" id="whgo" type="button">Começar</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ITEMS=/*ITEMS*/,BINS=/*BINS*/,IMGS=/*IMGS*/;
+const META=10, MAXPX=960, QUAL=0.82;
+/* envio direto (opcional): preencher depois de criar o script no Google Drive (ver ia_treino/drive_upload.gs) */
+const UPLOAD_URL='', UPLOAD_TOKEN='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const safe=s=>String(s).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60)||'sem-nome';
+
+/* ---------- armazenamento no aparelho (IndexedDB) ---------- */
+let DB;
+const dbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('coletor',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('m',{keyPath:'id',autoIncrement:true});d.createObjectStore('b')};
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tdone=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)});
+let META_ALL=[];
+async function carregar(){META_ALL=await rq(DB.transaction('m').objectStore('m').getAll())}
+async function salvarFoto(rec,blob){const t=DB.transaction(['m','b'],'readwrite');const id=await rq(t.objectStore('m').add(rec));t.objectStore('b').put(blob,id);await tdone(t);rec.id=id;META_ALL.push(rec);return id}
+async function apagarFoto(id){const t=DB.transaction(['m','b'],'readwrite');t.objectStore('m').delete(id);t.objectStore('b').delete(id);await tdone(t);META_ALL=META_ALL.filter(x=>x.id!==id)}
+const blobDe=id=>rq(DB.transaction('b').objectStore('b').get(id));
+const chave=r=>r.i>=0?'i'+r.i:'n'+norm(r.nome||'');
+const contar=k=>META_ALL.filter(r=>chave(r)===k).length;
+
+/* ---------- identificação de quem fotografa ---------- */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let WHO=lsGet('col_who')||'';
+function pintaWho(){$('#whon').textContent=WHO||'—'}
+function pedeNome(){$('#whn').value=WHO;$('#wh').hidden=false;setTimeout(()=>$('#whn').focus(),50)}
+$('#whb').addEventListener('click',pedeNome);
+$('#whgo').addEventListener('click',()=>{const v=$('#whn').value.trim();if(!v){$('#whn').focus();return}WHO=v;lsSet('col_who',v);pintaWho();$('#wh').hidden=true});
+
+/* ---------- lista de resíduos ---------- */
+let soFalta=false;
+function lista(){
+ const q=norm($('#q').value.trim());
+ let it=ITEMS.filter(x=>!q||norm(x.n).includes(q));
+ const cnt=Object.fromEntries(ITEMS.map(x=>[x.i,contar('i'+x.i)]));
+ if(soFalta)it=it.filter(x=>cnt[x.i]<META).sort((a,b)=>cnt[a.i]-cnt[b.i]);
+ $('#grid').innerHTML=it.length?it.map(x=>{const c=cnt[x.i],b=BINS[x.b];
+  return `<button class="card ${c>=META?'ok':c===0?'zero':''}" data-i="${x.i}" type="button"><img src="${IMGS[x.i]||''}" alt="" loading="lazy"><span class="cnt">${c}</span><span class="nm">${esc(x.n)}</span><span class="bn" style="--c:${b.c};--t:${b.t}">${esc(b.n)}</span><span class="bar"><i style="width:${Math.min(100,c/META*100)}%"></i></span></button>`}).join(''):'<div class="empty">Nenhum resíduo encontrado.</div>';
+ $('#sTot').textContent=META_ALL.length;
+ $('#sRes').textContent=ITEMS.filter(x=>cnt[x.i]>0).length;
+ $('#sMeta').textContent=ITEMS.filter(x=>cnt[x.i]>=META).length;
+ const p=META_ALL.filter(r=>!r.sent).length;$('#pend').textContent=p;$('#pend2').textContent=p;
+}
+$('#q').addEventListener('input',lista);
+$('#falta').addEventListener('click',e=>{soFalta=!soFalta;e.currentTarget.setAttribute('aria-pressed',soFalta);lista()});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)abrir({i:+c.dataset.i})});
+
+/* ---------- abas ---------- */
+function aba(n){$('#v1').hidden=n!==1;$('#v2').hidden=n!==2;$('#t1').setAttribute('aria-selected',n===1);$('#t2').setAttribute('aria-selected',n===2);if(n===2)$('#cloud').hidden=!UPLOAD_URL}
+$('#t1').addEventListener('click',()=>aba(1));$('#t2').addEventListener('click',()=>aba(2));
+
+/* ---------- captura ---------- */
+let ATUAL=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function abrir(a){ATUAL=a;const novo=a.i<0,it=novo?null:ITEMS[a.i];
+ $('#capn').textContent=novo?a.nome:it.n;
+ const pb=$('#capb');if(novo){pb.textContent='Resíduo novo';pb.style.cssText='--c:#fff;--t:#24301E'}else{const b=BINS[it.b];pb.textContent=b.n;pb.style.cssText=`--c:${b.c};--t:${b.t}`}
+ $('#capi').src=novo?'':(IMGS[a.i]||'');$('#capi').style.visibility=novo?'hidden':'visible';
+ $('#cap').hidden=false;$('#cap').scrollTop=0;document.body.style.overflow='hidden';pintaCap()}
+function chaveAtual(){return ATUAL.i>=0?'i'+ATUAL.i:'n'+norm(ATUAL.nome||'')}
+async function pintaCap(){
+ const fs=META_ALL.filter(r=>chave(r)===chaveAtual()),n=fs.length;
+ $('#capc').textContent=n>=META?`${n} fotos. Meta atingida! Pode tirar mais.`:`${n} de ${META} fotos`;
+ $('#capp').style.width=Math.min(100,n/META*100)+'%';
+ $('#shotl').textContent=n?'Tirar mais uma':'Tirar foto';
+ const ult=fs.slice(-8).reverse();
+ const urls=await Promise.all(ult.map(async r=>URL.createObjectURL(await blobDe(r.id))));
+ $('#capt').innerHTML=ult.map((r,k)=>`<figure><img src="${urls[k]}" alt="Foto ${r.id}"><button type="button" data-id="${r.id}" aria-label="Apagar esta foto">×</button></figure>`).join('');
+ setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),60000)}
+function fechaCap(){$('#cap').hidden=true;document.body.style.overflow='';ATUAL=null;lista()}
+$('#capx').addEventListener('click',fechaCap);$('#capok').addEventListener('click',fechaCap);
+$('#capt').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(!confirm('Apagar esta foto?'))return;await apagarFoto(+b.dataset.id);pintaCap()});
+
+async function reduzir(file){
+ let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){
+  bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)})}
+ const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,s=Math.min(1,MAXPX/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ if(bmp.close)bmp.close();
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('falha ao gerar a foto')),'image/jpeg',QUAL))}
+$('#cam').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!ATUAL)return;
+ try{const blob=await reduzir(f);
+  const rec={i:ATUAL.i,nome:ATUAL.i<0?ATUAL.nome:'',ts:Date.now(),who:WHO,sent:false};
+  await salvarFoto(rec,blob);toast('Foto salva ✓');await pintaCap();lista()}
+ catch(err){toast('Não consegui salvar a foto. Tente de novo.')}});
+
+/* ---------- resíduo novo ---------- */
+$('#newb').addEventListener('click',()=>{$('#nwn').value='';$('#nw').hidden=false;setTimeout(()=>$('#nwn').focus(),50)});
+$('#nwx').addEventListener('click',()=>$('#nw').hidden=true);
+$('#nwgo').addEventListener('click',()=>{const v=$('#nwn').value.trim();if(v.length<2){$('#nwn').focus();return}$('#nw').hidden=true;abrir({i:-1,nome:v})});
+
+/* ---------- ZIP (sem compressão) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){/* files: [{name, data:Uint8Array}] */
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const d=new Date(),dt=((d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate()),tm=(d.getHours()<<11|d.getMinutes()<<5|(d.getSeconds()>>1));
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+  parts.push(lh.buffer,nm,f.data);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cd.push(ch.buffer,nm);off+=30+nm.length+sz}
+ let cds=0;cd.forEach(x=>cds+=x.byteLength||x.length);
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cds,true);end.setUint32(16,off,true);
+ return new Blob([...parts,...cd,end.buffer],{type:'application/zip'})}
+
+const nomePasta=r=>r.i>=0?`${String(r.i+1).padStart(2,'0')} - ${safe(ITEMS[r.i].n)}`:`NOVO - ${safe(r.nome)}`;
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`};
+const nomeArq=r=>`col_${safe(r.who||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(r.ts)}_${r.id}.jpg`;
+let PARTES=[];
+const POR_PARTE=100;
+$('#prep').addEventListener('click',async()=>{
+ const pend=META_ALL.filter(r=>!r.sent).sort((a,b)=>a.id-b.id);
+ if(!pend.length){$('#prepmsg').textContent='Não há fotos novas para enviar.';$('#parts').innerHTML='';return}
+ $('#prep').disabled=true;PARTES=[];$('#parts').innerHTML='';
+ try{
+  const n=Math.ceil(pend.length/POR_PARTE);
+  for(let p=0;p<n;p++){
+   $('#prepmsg').textContent=`Preparando arquivo ${p+1} de ${n}…`;
+   const lote=pend.slice(p*POR_PARTE,(p+1)*POR_PARTE),files=[],csv=['arquivo;pasta;residuo_numero;residuo;lixeira;quem;data'];
+   for(const r of lote){const nm=`${nomePasta(r)}/${nomeArq(r)}`;files.push({name:nm,data:new Uint8Array(await (await blobDe(r.id)).arrayBuffer())});
+    const it=r.i>=0?ITEMS[r.i]:null;csv.push([nomeArq(r),nomePasta(r),r.i>=0?r.i+1:'',it?it.n:r.nome,it?BINS[it.b].n:'novo',r.who,new Date(r.ts).toISOString()].join(';'))}
+   files.push({name:'lista.csv',data:new TextEncoder().encode('﻿'+csv.join('\n'))});
+   const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
+   PARTES.push({blob,nome,ids:lote.map(r=>r.id)})}
+  $('#prepmsg').textContent=`Pronto: ${PARTES.length} arquivo(s). Toque em cada um para enviar.`;
+  $('#parts').innerHTML=PARTES.map((x,k)=>`<div class="acts" style="margin:0"><button class="btn" data-k="${k}" data-a="share" type="button">Enviar parte ${k+1} (${(x.blob.size/1048576).toFixed(1)} MB, ${x.ids.length} fotos)</button><button class="btn alt" data-k="${k}" data-a="dl" type="button">Baixar</button></div>`).join('')}
+ catch(err){$('#prepmsg').textContent='Não deu certo preparar as fotos. Tente com menos fotos ou avise o Samuel.'}
+ $('#prep').disabled=false});
+async function marcaEnviadas(ids){const t=DB.transaction('m','readwrite'),s=t.objectStore('m');for(const id of ids){const r=await rq(s.get(id));if(r){r.sent=true;s.put(r)}}await tdone(t);await carregar();lista()}
+$('#parts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=PARTES[+b.dataset.k];if(!x)return;
+ const file=new File([x.blob],x.nome,{type:'application/zip'});
+ if(b.dataset.a==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'Fotos de resíduos',text:'Fotos para o guia de descarte'});await marcaEnviadas(x.ids);toast('Enviado ✓');b.disabled=true}catch(err){if(err&&err.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar.')}
+  return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ if(confirm('O arquivo foi baixado? Marcar estas fotos como enviadas?'))await marcaEnviadas(x.ids)});
+$('#clean').addEventListener('click',async()=>{const s=META_ALL.filter(r=>r.sent);if(!s.length){toast('Nenhuma foto enviada para apagar');return}
+ if(!confirm(`Apagar ${s.length} foto(s) já enviadas deste aparelho? Confirme só se o Samuel já recebeu.`))return;
+ for(const r of s)await apagarFoto(r.id);lista();toast('Apagadas')});
+
+/* ---------- envio direto opcional (Google Drive) ---------- */
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+$('#cloudb').addEventListener('click',async()=>{
+ if(!UPLOAD_URL)return;const pend=META_ALL.filter(r=>!r.sent);if(!pend.length){$('#cloudmsg').textContent='Não há fotos novas.';return}
+ $('#cloudb').disabled=true;let ok=0;
+ for(const r of pend){$('#cloudmsg').textContent=`Enviando ${ok+1} de ${pend.length}…`;
+  try{const res=await fetch(UPLOAD_URL,{method:'POST',body:JSON.stringify({token:UPLOAD_TOKEN,pasta:nomePasta(r),nome:nomeArq(r),quem:r.who,dados:await b64(await blobDe(r.id))})});
+   const j=await res.json();if(!j.ok)throw new Error(j.erro||'erro');await marcaEnviadas([r.id]);ok++}
+  catch(err){$('#cloudmsg').textContent=`Parou em ${ok} de ${pend.length}. Verifique a internet e toque de novo.`;$('#cloudb').disabled=false;return}}
+ $('#cloudmsg').textContent=`Pronto: ${ok} foto(s) enviadas ✓`;$('#cloudb').disabled=false});
+
+/* ---------- início ---------- */
+(async()=>{
+ try{DB=await dbOpen();await carregar()}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="box"><b>Este navegador não deixa guardar fotos.</b> Abra o link no Chrome (Android) ou no Safari (iPhone), fora do modo privado.</div>')}
+ pintaWho();lista();if(!WHO)pedeNome();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
