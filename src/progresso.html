@@ -53,7 +53,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}td.r{white-space:normal;
 .card h3{font:700 20px var(--fd);color:var(--green);margin:0 0 4px;letter-spacing:.2px}.card .cap{color:var(--mut);font-size:13px;margin-bottom:12px}
 .donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut svg{width:170px;height:170px;flex:none}
 .dl{display:grid;gap:8px;font-size:14px}.dl div{display:flex;align-items:center;gap:8px}.dl i{width:12px;height:12px;border-radius:4px;flex:none}.dl b{font-size:18px;margin-left:auto;padding-left:12px}
-.hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:4px 10px;align-items:center;font-size:14px}.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .t{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.hb .t i{display:block;height:100%;border-radius:999px;min-width:2px}.hb .v{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:4px 10px;align-items:center;font-size:14px}.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.hb .t{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.hb .t i{display:block;height:100%;border-radius:999px;min-width:2px}.hb .v{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
 .hb .l .dot{margin-right:6px}
 footer{color:var(--mut);font-size:13px;margin-top:36px}
 </style>
@@ -92,6 +92,7 @@ const NOMES=ITEMS.map((it,k)=>`${String(k+1).padStart(2,'0')} - ${sf(it.n)}`);
 /* o script grava a hora no fuso de Los Angeles em planilha GMT: devolve a hora real quando o celular ainda nao mandou a hora da ultima foto */
 function corrige(v){if(!v)return 0;try{const g=new Date(v+8*36e5),s=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'shortOffset'}).formatToParts(g).find(x=>x.type==='timeZoneName').value,o=+((s.match(/GMT([+-]\d+)/)||[])[1]||-8);return v-o*36e5}catch(e){return v+8*36e5}}
 function quando(t){if(!t)return'—';const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} dia(s)`}
+function dt(t){if(!t)return'—';const d=new Date(t),h=new Date(),a=d.toDateString()===h.toDateString();return (a?'hoje':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}))+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 let D=null,F='all';
 async function carrega(){
  $('#rf').disabled=true;$('#msg').textContent='';
@@ -113,7 +114,7 @@ function pinta(){
  const pc=v=>(100*v/NOMES.length).toFixed(1);
  $('#gbar').innerHTML=`<i class="a" style="width:${pc(naMeta)}%"></i><i class="b" style="width:${pc(andam)}%"></i>`;$('#gbar').setAttribute('aria-label',`${naMeta} de ${NOMES.length} resíduos na meta`);
  $('#people').innerHTML=ps.map(p=>{const ch=NOMES.filter(n=>(p.res[n]||0)>=META).length,an=NOMES.filter(n=>p.res[n]>0&&p.res[n]<META).length,top=NOMES.filter(n=>p.res[n]).sort((x,y)=>p.res[y]-p.res[x]).slice(0,5);
-  return `<div class="card pc"><div class="hd"><strong>${esc(p.quem)}</strong><b>${p.total} fotos</b></div><div class="bar" role="img" aria-label="${ch} resíduos na meta"><i class="a" style="width:${pc(ch)}%"></i><i class="b" style="width:${pc(an)}%"></i></div><div class="meta"><b>${ch}</b> de ${NOMES.length} na meta · ${an} em andamento · última foto ${quando(p.ultimo)}</div>${top.length?`<ul aria-label="Resíduos com mais fotos">${top.map(n=>`<li><span>${esc(n)}</span><span>${p.res[n]}</span></li>`).join('')}</ul>`:''}</div>`}).join('');
+  return `<div class="card pc"><div class="hd"><strong>${esc(p.quem)}</strong><b>${p.total} fotos</b></div><div class="bar" role="img" aria-label="${ch} resíduos na meta"><i class="a" style="width:${pc(ch)}%"></i><i class="b" style="width:${pc(an)}%"></i></div><div class="meta"><b>${ch}</b> de ${NOMES.length} na meta · ${an} em andamento · última foto ${quando(p.ultimo)} (${dt(p.ultimo)})</div>${top.length?`<ul aria-label="Resíduos com mais fotos">${top.map(n=>`<li><span>${esc(n)}</span><span>${p.res[n]}</span></li>`).join('')}</ul>`:''}</div>`}).join('');
  $('#th').innerHTML=`<tr><th>Resíduo</th>${ps.map(p=>`<th class="n">${esc(p.quem.split(' ')[0])}</th>`).join('')}<th class="n">Total</th><th>Situação</th></tr>`;
  tabela(soma);
  const nk=Object.keys(novos);$('#novosw').hidden=!nk.length;$('#novos').innerHTML=nk.map(k=>`<span class="chip">${esc(k.replace(/^NOVO - /,''))} · ${novos[k]}</span>`).join('');
@@ -125,7 +126,7 @@ function pinta(){
  $('#dnl').innerHTML=sit.map(([v,t,c])=>`<div><i style="background:${c}"></i>${t}<b>${v}</b></div>`).join('');
  const bar=(l,v,max,c,txt)=>`<span class="l">${l}</span><span class="t"><i style="width:${Math.min(100,100*v/max)}%;background:${c}"></i></span><span class="v">${txt}</span>`;
  const mx=Math.max(...ps.map(p=>p.total),1);
- $('#hpp').innerHTML=ps.slice().sort((a,b)=>b.total-a.total).map(p=>bar(esc(p.quem),p.total,mx,'var(--green)',p.total+' fotos')).join('');
+ $('#hpp').innerHTML=ps.slice().sort((a,b)=>b.total-a.total).map(p=>bar(esc(p.quem)+`<br><small style="color:var(--mut)">última foto: ${dt(p.ultimo)}</small>`,p.total,mx,'var(--green)',p.total+' fotos')).join('');
  const bins={};NOMES.forEach((n,k)=>{const b=ITEMS[k].b,o=bins[b]||(bins[b]={n:0,f:0});o.n++;o.f+=Math.min(soma[n],META)});
  $('#hbin').innerHTML=Object.keys(bins).map(b=>({b,...bins[b]})).sort((x,y)=>y.f/(y.n*META)-x.f/(x.n*META)||y.n-x.n).map(o=>bar(`<span class="dot" style="background:${BINS[o.b].c}"></span>${esc(BINS[o.b].n)}`,o.f,o.n*META,BINS[o.b].c,`${o.f}/${o.n*META}`)).join('');
  $('#htop').innerHTML=NOMES.map((n,k)=>({k,v:soma[n]})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>bar(esc(ITEMS[x.k].n),x.v,META,BINS[ITEMS[x.k].b].c,x.v)).join('')||'<span class="v">Sem fotos ainda</span>';
