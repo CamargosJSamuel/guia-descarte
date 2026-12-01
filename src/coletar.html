@@ -292,13 +292,14 @@ async function baixarTudo(){
    const blob=zip(files),nome=`fotos_${safe(WHO||'anon').toLowerCase().replace(/ /g,'_')}_${stamp(Date.now())}_parte${p+1}de${n}.zip`;
    PARTES.push({blob,nome,rot:`parte ${p+1} (${(blob.size/1048576).toFixed(1)} MB, ${lote.length} fotos)`,ids:lote.map(r=>r.id)})}
   if(PARTES.length===1)baixar(PARTES[0]);
-  $('#prepmsg').innerHTML=`<b>Samuel:</b> ${PARTES.length===1?'o arquivo foi baixado.':'baixe cada arquivo abaixo.'} No WhatsApp deste celular, anexe como <b>Documento</b> o arquivo <b>fotos_….zip</b> da pasta Downloads e envie. Depois toque em <b>Samuel recebeu</b>.`;
-  $('#parts').innerHTML=PARTES.map((x,k)=>`<button class="btn alt" style="width:100%" data-k="${k}" data-a="dl" type="button">Baixar ${PARTES.length===1?'de novo':''} ${x.rot}</button>`).join('')+`<button class="btn" style="width:100%" data-a="ok" type="button">Samuel recebeu ✓</button>`}
+  $('#prepmsg').innerHTML=`<b>Samuel:</b> ${PARTES.length===1?'o arquivo foi baixado.':'baixe cada arquivo abaixo.'} Toque em <b>Abrir conversa com o Samuel</b> e anexe como <b>Documento</b> o arquivo <b>fotos_….zip</b> da pasta Downloads.`;
+  $('#parts').innerHTML=PARTES.map((x,k)=>`<button class="btn alt" style="width:100%" data-k="${k}" data-a="dl" type="button">Baixar ${PARTES.length===1?'de novo':''} ${x.rot}</button>`).join('')+`<a class="btn" style="width:100%;text-align:center" data-a="wa" href="https://wa.me/qr/SA2UZZCNP2L4F1" target="_blank" rel="noopener">Abrir conversa com o Samuel</a>`}
  catch(err){$('#prepmsg').textContent='Não deu certo preparar as fotos. Avise o Samuel.'}}
 async function marcaEnviadas(ids){const t=DB.transaction('m','readwrite'),s=t.objectStore('m');for(const id of ids){const r=await rq(s.get(id));if(r){r.sent=true;s.put(r)}}await tdone(t);await carregar();lista()}
-$('#parts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.a==='dl'){const x=PARTES[+b.dataset.k];if(x)baixar(x);return}
- if(b.dataset.a==='ok'){if(!confirm('O Samuel recebeu o arquivo no WhatsApp?'))return;await marcaEnviadas(PARTES.flatMap(x=>x.ids));PARTES=[];$('#parts').innerHTML='';$('#prepmsg').textContent='Fotos marcadas como enviadas ✓';toast('Enviado ✓')}});
+$('#parts').addEventListener('click',async e=>{
+ const w=e.target.closest('a[data-a="wa"]');if(w){if(PARTES.length){const ids=PARTES.flatMap(x=>x.ids);await marcaEnviadas(ids)}return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a==='dl'){const x=PARTES[+b.dataset.k];if(x)baixar(x);return}});
 $('#clean').addEventListener('click',async()=>{const s=META_ALL.filter(r=>r.sent);if(!s.length){toast('Nenhuma foto enviada para apagar');return}
  if(!confirm(`Apagar ${s.length} foto(s) já enviadas deste aparelho? Confirme só se o Samuel já recebeu.`))return;
  for(const r of s)await apagarFoto(r.id);lista();toast('Apagadas')});
