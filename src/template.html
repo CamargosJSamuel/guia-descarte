@@ -230,6 +230,7 @@ footer{padding-bottom:90px}
 .srow{display:flex;gap:10px;align-items:stretch;max-width:640px}
 .srow .search{flex:1;min-width:0}
 .camb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:56px;padding:0 18px;border:0;border-radius:18px;background:var(--green);color:#fff;font:700 16px var(--fb);cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
+.camb[hidden]{display:none}
 .camb:hover{transform:translateY(-1px)}.camb:active{transform:scale(.97)}
 .camb:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
 .camb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -267,10 +268,10 @@ footer{padding-bottom:90px}
  <div class="hero" id="hero">
   <div class="eyebrow">Meio Ambiente</div>
   <h1>Guia de descarte</h1>
-  <p class="lead">Digite o nome do resíduo ou tire uma foto e veja em qual lixeira ele deve ser descartado.</p>
+  <p class="lead">Digite o nome do resíduo e veja em qual lixeira ele deve ser descartado.</p>
  </div>
  <div class="tools" id="tools"><div class="srow"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-   <input id="q" type="search" placeholder="Ex.: copinho, mouse, borra de café" autocomplete="off" aria-label="Buscar resíduo"></label><button class="camb" id="camb" aria-label="Identificar resíduo por foto" title="Identificar por foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span>Foto</span></button></div>
+   <input id="q" type="search" placeholder="Ex.: copinho, mouse, borra de café" autocomplete="off" aria-label="Buscar resíduo"></label><button class="camb" id="camb" hidden aria-label="Identificar resíduo por foto" title="Identificar por foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span>Foto</span></button></div>
    <input id="camf" type="file" accept="image/*" capture="environment" hidden></div>
  <div class="frow"><button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="chips"><span id="fbl">Filtrar por lixeira</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="clr" id="clr" hidden>Limpar</button></div>
  <div class="chips" id="chips" hidden role="group" aria-label="Filtrar por lixeira"></div>
@@ -457,6 +458,9 @@ try{const u=location.origin+location.pathname;$('#sh').href='https://wa.me/?text
 const tt=$('#totop');addEventListener('scroll',()=>{tt.hidden=scrollY<700},{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 function tabh(){document.documentElement.style.setProperty('--tabh',$('.tabs').offsetHeight+'px')}tabh();addEventListener('resize',tabh);addEventListener('load',tabh);
 try{const r0=new URLSearchParams(location.search).get('r');if(r0){const it=ITEMS.find(x=>slug(x.n)===r0);if(it)openI(it.i)}}catch(e){}
+/* link direto para uma lixeira (?l=papel), usado nos QR Codes das etiquetas */
+try{const l0=new URLSearchParams(location.search).get('l');
+ if(l0&&BINS[l0]){bin=l0;chipsRender();render();setTimeout(toResults,350)}}catch(e){}
 /* buscas sem resultado: contador anônimo (GoatCounter). Deixe o código vazio para desligar. */
 const STATS={code:''};
 function stat(path,title){if(!STATS.code)return;const go=()=>{try{window.goatcounter.count({path,title,event:true})}catch(e){}};
@@ -515,6 +519,9 @@ async function identificar(file){lastF=$('#camb');const url=URL.createObjectURL(
   $('.idc').focus()}
  catch(e){idSheet(`<div class="sm">Identificar por foto</div><h2 id="ovt" style="font-size:clamp(32px,8vw,44px)">Não deu certo</h2><p>Não foi possível analisar a foto neste aparelho. Abra o guia com internet uma vez para baixar o identificador, ou busque pelo nome.</p><div class="acts"><button class="btn" id="idb">Buscar pelo nome</button><button class="btn" id="ovx">Fechar</button></div>`);
   $('#idb').addEventListener('click',()=>{closeI();$('#q').focus()})}}
+/* identificar por foto: em teste, só aparece com ?ia=1 (fica salvo no aparelho; ?ia=0 desliga) */
+const IAON=(()=>{try{const p=new URLSearchParams(location.search).get('ia');if(p==='1')localStorage.setItem('ia','1');else if(p==='0')localStorage.removeItem('ia');return localStorage.getItem('ia')==='1'}catch(e){return new URLSearchParams(location.search).get('ia')==='1'}})();
+if(IAON){$('#camb').hidden=false;document.querySelector('.lead').textContent='Digite o nome do resíduo ou tire uma foto e veja em qual lixeira ele deve ser descartado.'}
 $('#camb').addEventListener('click',()=>{$('#camf').value='';$('#camf').click();iaModel().catch(()=>{})});
 $('#camf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)identificar(f)});
 $('#ib').addEventListener('click',instalar);showIb();
